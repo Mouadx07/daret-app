@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import 'darets_repository.dart';
 import 'models.dart';
@@ -178,7 +179,7 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
                               ),
                             )
                           else
-                            StatusChip(label: 'Organisateur', color: context.colors.accentText),
+                            const StatusPill(label: 'Organisateur', tone: PillTone.primary),
                         ],
                       ),
                     ),

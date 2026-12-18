@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import '../../shared/zellige_header.dart';
 import '../darets/darets_repository.dart';
@@ -143,10 +144,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                             ],
                                           ),
                                         ),
-                                        StatusChip(
-                                          label: u.statut == 'ACTIF' ? 'Actif' : 'Suspendu',
-                                          color: statusColor(context, u.statut),
-                                        ),
+                                        StatusPill.membre(u.statut),
                                       ],
                                     ),
                                     if (u.role != 'ADMIN') ...[
@@ -182,7 +180,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                             child: ListTile(
                               title: Text(d.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
                               subtitle: Text('${d.membresInscrits}/${d.nombreMembres} membres · ${formatMad(d.montant)}'),
-                              trailing: StatusChip(label: daretStatutLabel(d.statut), color: statusColor(context, d.statut)),
+                              trailing: StatusPill.daret(d.statut),
                               onTap: () => context.push('/darets/${d.id}'),
                             ),
                           ),
@@ -219,9 +217,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                                 child: Text(rep.daretNom,
                                                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                                               ),
-                                              StatusChip(
+                                              StatusPill(
                                                 label: rep.resolu ? 'Classé' : 'Litige ouvert',
-                                                color: rep.resolu ? context.colors.success : context.colors.danger,
+                                                tone: rep.resolu ? PillTone.success : PillTone.danger,
                                               ),
                                             ],
                                           ),

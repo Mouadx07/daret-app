@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_error.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import 'darets_repository.dart';
 import 'models.dart';
@@ -215,10 +216,7 @@ class _DaretsListScreenState extends ConsumerState<DaretsListScreen> {
                                       '${periodiciteLabel(d.periodicite)} · ${formatMad(d.montant)}',
                                       style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                                     ),
-                                    trailing: StatusChip(
-                                      label: daretStatutLabel(d.statut),
-                                      color: statusColor(context, d.statut),
-                                    ),
+                                    trailing: StatusPill.daret(d.statut),
                                     onTap: () async {
                                       await context.push('/darets/${d.id}');
                                       if (mounted) _load(page: _page);

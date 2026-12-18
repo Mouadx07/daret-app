@@ -8,6 +8,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import 'darets_repository.dart';
 import 'models.dart';
@@ -91,7 +92,7 @@ class ReceiptScreen extends ConsumerWidget {
                   style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
-                StatusChip(label: 'Paiement simulé', color: context.colors.saffron),
+                const StatusPill(label: 'Paiement simulé', tone: PillTone.saffron),
               ],
             ),
             const SizedBox(height: 18),
@@ -100,7 +101,7 @@ class ReceiptScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   children: [
-                    StatusChip(label: 'Payé', color: context.colors.success),
+                    StatusPill.paiement('PAYE'),
                     const SizedBox(height: 16),
                     Container(
                       padding: const EdgeInsets.all(8),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import '../home/home_screen.dart';
 import 'darets_repository.dart';
@@ -166,9 +167,9 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                       style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 8),
-                    StatusChip(
+                    StatusPill(
                       label: isLate ? 'En retard' : 'Paiement simulé',
-                      color: isLate ? context.colors.danger : context.colors.saffron,
+                      tone: isLate ? PillTone.danger : PillTone.saffron,
                     ),
                     const SizedBox(height: 8),
                     Text(

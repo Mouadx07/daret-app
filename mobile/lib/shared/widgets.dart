@@ -68,40 +68,6 @@ class AsyncView<T> extends StatelessWidget {
       );
 }
 
-class StatusChip extends StatelessWidget {
-  final String label;
-  final Color color;
-  const StatusChip({super.key, required this.label, required this.color});
-
-  /// Associe la couleur d'état à sa paire fond doux / texte de la palette.
-  (Color, Color) _pair(AppColors c) {
-    if (color == c.success) return (c.successSoft, c.success);
-    if (color == c.saffron) return (c.saffronSoft, c.saffronSoftText);
-    if (color == c.danger) return (c.dangerSoft, c.danger);
-    if (color == c.accentText || color == c.majorelle) return (c.primarySoft, c.primarySoftText);
-    if (color == c.textMuted) return (c.track, c.textMuted);
-    return (color.withValues(alpha: 0.14), color);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final (bg, fg) = _pair(context.colors);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(label, style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0)),
-    );
-  }
-}
-
-Color statusColor(BuildContext context, String status) => switch (status) {
-      'ACTIF' || 'PAYE' || 'CLOTURE' || 'TERMINEE' => context.colors.success,
-      'EN_COURS' || 'NOUVEAU' => context.colors.accentText,
-      'OUVERTE' || 'EN_ATTENTE' || 'A_VENIR' => context.colors.saffron,
-      'EN_RETARD' || 'SUSPENDU' || 'ANNULEE' => context.colors.danger,
-      _ => context.colors.textMuted,
-    };
-
 class SegmentedToggle extends StatelessWidget {
   final List<String> labels;
   final int index;
@@ -165,19 +131,12 @@ class InitialsAvatar extends StatelessWidget {
     this.textColor,
   });
 
-  String get _initials {
-    final parts = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return (parts.first[0] + parts.last[0]).toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context) => CircleAvatar(
         radius: radius,
         backgroundColor: backgroundColor ?? context.colors.primarySoft,
         child: Text(
-          _initials,
+          initialsOf(name),
           style: TextStyle(
             color: textColor ?? context.colors.accentText,
             fontWeight: FontWeight.w700,

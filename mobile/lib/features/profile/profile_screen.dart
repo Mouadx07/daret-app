@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/settings_controller.dart';
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import '../../shared/zellige_header.dart';
 import '../auth/auth_controller.dart';
@@ -152,12 +153,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     onTap: _changePasswordDialog,
                   ),
                 ),
-                Card(
+                const Card(
                   child: ListTile(
-                    leading: const Icon(Icons.notifications_outlined),
-                    title: const Text('Rappels J-3, J-1, jour J',
+                    leading: Icon(Icons.notifications_outlined),
+                    title: Text('Rappels J-3, J-1, jour J',
                         style: TextStyle(fontWeight: FontWeight.w600)),
-                    trailing: StatusChip(label: 'Activés', color: c.success),
+                    trailing: StatusPill(label: 'Activés', tone: PillTone.success),
                   ),
                 ),
                 Card(

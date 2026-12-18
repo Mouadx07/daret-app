@@ -2,8 +2,19 @@ import 'package:intl/intl.dart';
 
 /// Montant au format "5 000 MAD" : espace fine insécable entre les milliers,
 /// espace insécable avant la devise.
-String formatMad(double v) =>
-    '${NumberFormat('#,##0.##', 'en_US').format(v).replaceAll(',', '\u202F')}\u00A0MAD';
+String formatMad(double v) => '${formatAmount(v)}\u00A0MAD';
+
+/// Montant sans devise : "5 000".
+String formatAmount(double v) =>
+    NumberFormat('#,##0.##', 'en_US').format(v).replaceAll(',', '\u202F');
+
+/// Initiales d'un nom complet : "Hamza Mansouri" → "HM".
+String initialsOf(String name) {
+  final parts = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+  if (parts.isEmpty) return '?';
+  if (parts.length == 1) return parts.first[0].toUpperCase();
+  return (parts.first[0] + parts.last[0]).toUpperCase();
+}
 
 String formatDate(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
 
@@ -18,34 +29,4 @@ String periodiciteLabel(String p) => switch (p) {
       'QUINZAINE' => 'Quinzaine',
       'MENSUELLE' => 'Mensuelle',
       _ => p,
-    };
-
-String daretStatutLabel(String s) => switch (s) {
-      'OUVERTE' => 'Ouverte',
-      'EN_COURS' => 'En cours',
-      'TERMINEE' => 'Terminée',
-      'ANNULEE' => 'Annulée',
-      _ => s,
-    };
-
-String memberStatutLabel(String s) => switch (s) {
-      'EN_ATTENTE' => 'En attente',
-      'ACTIF' => 'Actif',
-      'SUSPENDU' => 'Suspendu',
-      'QUITTE' => 'Parti',
-      _ => s,
-    };
-
-String cycleStatutLabel(String s) => switch (s) {
-      'A_VENIR' => 'À venir',
-      'EN_COURS' => 'En cours',
-      'CLOTURE' => 'Clôturé',
-      _ => s,
-    };
-
-String paymentStatutLabel(String s) => switch (s) {
-      'EN_ATTENTE' => 'À payer',
-      'PAYE' => 'Payé',
-      'EN_RETARD' => 'En retard',
-      _ => s,
     };

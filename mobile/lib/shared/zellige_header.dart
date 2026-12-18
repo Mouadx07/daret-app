@@ -2,8 +2,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'zellige_motif.dart';
 
-/// En-tête bleu Majorelle avec motif géométrique zellige subtil.
+/// En-tête bleu Majorelle, motif zellige en filigrane dans le coin supérieur droit.
 class ZelligeHeader extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -20,67 +21,24 @@ class ZelligeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: borderRadius ?? BorderRadius.zero,
-      child: Container(
+      child: DecoratedBox(
         decoration: BoxDecoration(gradient: context.colors.heroGradient),
-        child: CustomPaint(
-          painter: ZelligePatternPainter(color: context.colors.onMajorelle.withValues(alpha: 0.09)),
-          child: SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: padding,
-              child: child,
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            const ZelligeCorner(),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: padding,
+                child: child,
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
-}
-
-/// Dessine un motif zellige marocain (étoiles à 8 branches et losanges) en filigrane.
-class ZelligePatternPainter extends CustomPainter {
-  final Color color;
-  ZelligePatternPainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
-
-    const cell = 44.0;
-    final cols = (size.width / cell).ceil() + 1;
-    final rows = (size.height / cell).ceil() + 1;
-
-    for (var r = 0; r < rows; r++) {
-      for (var c = 0; c < cols; c++) {
-        final cx = c * cell + (r.isOdd ? cell / 2 : 0);
-        final cy = r * cell;
-        _drawEightPointStar(canvas, Offset(cx, cy), cell * 0.42, paint);
-      }
-    }
-  }
-
-  void _drawEightPointStar(Canvas canvas, Offset center, double radius, Paint paint) {
-    final path = Path();
-    const points = 16;
-    for (var i = 0; i <= points; i++) {
-      final angle = (i * math.pi) / 8;
-      final r = i.isEven ? radius : radius * 0.48;
-      final x = center.dx + r * math.cos(angle);
-      final y = center.dy + r * math.sin(angle);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant ZelligePatternPainter oldDelegate) => oldDelegate.color != color;
 }
 
 /// Anneau de score ou graphique circulaire (donuts).

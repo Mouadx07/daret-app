@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import '../../shared/zellige_header.dart';
 import '../auth/auth_controller.dart';
@@ -347,9 +348,9 @@ class _CompletedDaretView extends StatelessWidget {
               Card(
                 child: ListTile(
                   title: const Text('Score final', style: TextStyle(fontWeight: FontWeight.w700)),
-                  trailing: StatusChip(
+                  trailing: StatusPill(
                     label: '${(me?.score ?? 100).toStringAsFixed(0)}/100',
-                    color: context.colors.success,
+                    tone: PillTone.success,
                   ),
                 ),
               ),
@@ -421,7 +422,7 @@ class _MembersTab extends ConsumerWidget {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    StatusChip(label: memberStatutLabel(m.statut), color: statusColor(context, m.statut)),
+                    StatusPill.membre(m.statut),
                     if (isOrganizer && daret.statut == 'OUVERTE' && m.statut == 'EN_ATTENTE')
                       IconButton(
                         icon: Icon(Icons.check_circle_outline, color: context.colors.success),
@@ -594,7 +595,7 @@ class _ContributionsTab extends ConsumerWidget {
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(c.codeRecu ?? 'Échéance ${formatDate(c.dateEcheance)}',
                       style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
-                  trailing: StatusChip(label: paymentStatutLabel(c.statut), color: statusColor(context, c.statut)),
+                  trailing: StatusPill.paiement(c.statut),
                   onTap: c.statut == 'PAYE' ? () => context.push('/receipt/${c.id}') : null,
                 ),
               ),

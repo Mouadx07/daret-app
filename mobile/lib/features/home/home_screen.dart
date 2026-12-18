@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_error.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import '../../shared/zellige_header.dart';
 import '../auth/auth_controller.dart';
@@ -248,10 +249,7 @@ class _NextDueHighlightCard extends StatelessWidget {
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
                 ),
                 const Spacer(),
-                StatusChip(
-                  label: paymentStatutLabel(due!.statut),
-                  color: isLate ? context.colors.danger : context.colors.saffron,
-                ),
+                StatusPill.paiement(due!.statut),
               ],
             ),
             const SizedBox(height: 4),
@@ -306,7 +304,7 @@ class _DaretSummaryCard extends StatelessWidget {
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
                     ),
                   ),
-                  StatusChip(label: daretStatutLabel(daret.statut), color: statusColor(context, daret.statut)),
+                  StatusPill.daret(daret.statut),
                 ],
               ),
               const SizedBox(height: 10),

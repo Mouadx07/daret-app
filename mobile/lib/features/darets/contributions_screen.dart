@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_error.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import 'darets_repository.dart';
 import 'models.dart';
@@ -165,10 +166,7 @@ class _ContributionRow extends StatelessWidget {
           '${isPaid ? formatDate(item.datePaiement ?? item.dateEcheance) : 'Échéance ${formatDate(item.dateEcheance)}'} · ${formatMad(item.montant)}',
           style: TextStyle(fontSize: 12, color: context.colors.textMuted),
         ),
-        trailing: StatusChip(
-          label: isPaid ? 'Payé' : (isLate ? 'Retard' : 'Attente'),
-          color: statusColor(context, item.statut),
-        ),
+        trailing: StatusPill.paiement(item.statut),
         onTap: isPaid ? () => context.push('/receipt/${item.id}') : null,
       ),
     );

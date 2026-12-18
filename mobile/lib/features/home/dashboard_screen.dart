@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import '../../shared/zellige_header.dart';
 import '../darets/darets_repository.dart';
@@ -90,17 +91,17 @@ class DashboardScreen extends ConsumerWidget {
                                 style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                               ),
                               const SizedBox(height: 8),
-                              StatusChip(
+                              StatusPill(
                                 label: d.score >= 80
                                     ? 'Très fiable'
                                     : d.score >= 50
                                         ? 'Moyen'
                                         : 'À surveiller',
-                                color: d.score >= 80
-                                    ? context.colors.success
+                                tone: d.score >= 80
+                                    ? PillTone.success
                                     : d.score >= 50
-                                        ? context.colors.saffron
-                                        : context.colors.danger,
+                                        ? PillTone.saffron
+                                        : PillTone.danger,
                               ),
                             ],
                           ),
