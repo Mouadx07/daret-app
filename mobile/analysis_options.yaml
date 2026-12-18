@@ -1,0 +1,14 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Avis de dépréciation liés au découplage de Material (Flutter 3.41+).
+    # On garde material.dart et les API actuelles pour rester compatible
+    # avec les versions plus anciennes de Flutter.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
