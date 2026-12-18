@@ -322,14 +322,14 @@ class _DaretSummaryCard extends StatelessWidget {
               Row(
                 children: [
                   // Avatars empilés des membres
-                  _MiniAvatar('A', kPrimarySoft, kPrimary),
+                  const _MiniAvatar('A', kPrimarySoft, kPrimary),
                   const SizedBox(width: 4),
                   if (daret.membresInscrits >= 2) ...[
-                    _MiniAvatar('S', kSaffronSoft, kSaffronText),
+                    const _MiniAvatar('S', kSaffronSoft, kSaffronText),
                     const SizedBox(width: 4),
                   ],
                   if (daret.membresInscrits >= 3) ...[
-                    _MiniAvatar('Y', kEmeraldSoft, kEmerald),
+                    const _MiniAvatar('Y', kEmeraldSoft, kEmerald),
                     const SizedBox(width: 4),
                   ],
                   if (extra > 0) _MiniAvatar('+$extra', const Color(0xFFF1F5F9), kTextMuted),

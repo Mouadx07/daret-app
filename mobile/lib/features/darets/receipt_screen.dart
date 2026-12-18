@@ -27,12 +27,12 @@ class ReceiptScreen extends ConsumerWidget {
             crossAxisAlignment: pw.CrossAxisAlignment.center,
             children: [
               pw.Text('DARET — REÇU DE COTISATION',
-                  style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
+                  style: const pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
               pw.SizedBox(height: 6),
               pw.Text('Paiement simulé • Payé', style: const pw.TextStyle(fontSize: 11)),
               pw.SizedBox(height: 18),
               pw.Text(formatMad(r.montant),
-                  style: pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold)),
+                  style: const pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold)),
               pw.SizedBox(height: 18),
               pw.BarcodeWidget(
                 barcode: pw.Barcode.qrCode(),
@@ -45,7 +45,7 @@ class ReceiptScreen extends ConsumerWidget {
               pw.SizedBox(height: 8),
               pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
                 pw.Text('Code reçu :'),
-                pw.Text(r.codeRecu, style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                pw.Text(r.codeRecu, style: const pw.TextStyle(fontWeight: pw.FontWeight.bold)),
               ]),
               pw.SizedBox(height: 4),
               pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
