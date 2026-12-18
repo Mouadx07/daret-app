@@ -99,7 +99,7 @@ class _DaretsListScreenState extends ConsumerState<DaretsListScreen> {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: 'Rechercher une daret',
-                    prefixIcon: const Icon(Icons.search, color: kTextMuted),
+                    prefixIcon: Icon(Icons.search, color: context.colors.textMuted),
                     suffixIcon: _q.isEmpty
                         ? null
                         : IconButton(
@@ -133,16 +133,16 @@ class _DaretsListScreenState extends ConsumerState<DaretsListScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                               decoration: BoxDecoration(
-                                color: _statusIdx == i ? kPrimary : Colors.white,
+                                color: _statusIdx == i ? context.colors.majorelle : context.colors.surface,
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: _statusIdx == i ? kPrimary : kBorder),
+                                border: Border.all(color: _statusIdx == i ? context.colors.majorelle : context.colors.border),
                               ),
                               child: Text(
                                 _statusLabels[i],
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: _statusIdx == i ? Colors.white : kTextPrimary,
+                                  color: _statusIdx == i ? context.colors.onMajorelle : context.colors.textPrimary,
                                 ),
                               ),
                             ),
@@ -170,16 +170,16 @@ class _DaretsListScreenState extends ConsumerState<DaretsListScreen> {
                         children: [
                           Text(
                             'Périodicité : ${_periodicite == null ? 'Toutes' : periodiciteLabel(_periodicite!)}',
-                            style: const TextStyle(fontSize: 12, color: kTextMuted, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 12, color: context.colors.textMuted, fontWeight: FontWeight.w600),
                           ),
-                          const Icon(Icons.arrow_drop_down, size: 18, color: kTextMuted),
+                          Icon(Icons.arrow_drop_down, size: 18, color: context.colors.textMuted),
                         ],
                       ),
                     ),
                     const Spacer(),
                     Text(
                       '${_items.length} résultat${_items.length > 1 ? 's' : ''}',
-                      style: const TextStyle(fontSize: 12, color: kTextMuted),
+                      style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                     ),
                   ],
                 ),
@@ -201,8 +201,8 @@ class _DaretsListScreenState extends ConsumerState<DaretsListScreen> {
                 : _error != null
                     ? ErrorView(message: _error!, onRetry: () => _load(page: _page))
                     : _items.isEmpty
-                        ? const Center(
-                            child: Text('Aucune daret trouvée.', style: TextStyle(color: kTextMuted)),
+                        ? Center(
+                            child: Text('Aucune daret trouvée.', style: TextStyle(color: context.colors.textMuted)),
                           )
                         : ListView(
                             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -213,11 +213,11 @@ class _DaretsListScreenState extends ConsumerState<DaretsListScreen> {
                                     title: Text(d.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
                                     subtitle: Text(
                                       '${periodiciteLabel(d.periodicite)} · ${formatMad(d.montant)}',
-                                      style: const TextStyle(fontSize: 12, color: kTextMuted),
+                                      style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                                     ),
                                     trailing: StatusChip(
                                       label: daretStatutLabel(d.statut),
-                                      color: statusColor(d.statut),
+                                      color: statusColor(context, d.statut),
                                     ),
                                     onTap: () async {
                                       await context.push('/darets/${d.id}');

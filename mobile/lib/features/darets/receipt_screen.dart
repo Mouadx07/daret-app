@@ -31,7 +31,8 @@ class ReceiptScreen extends ConsumerWidget {
               pw.SizedBox(height: 6),
               pw.Text('Paiement simulé • Payé', style: const pw.TextStyle(fontSize: 11)),
               pw.SizedBox(height: 18),
-              pw.Text(formatMad(r.montant),
+              // La police PDF standard n'a pas d'espace fine : espace insécable simple.
+              pw.Text(formatMad(r.montant).replaceAll('\u202F', '\u00A0'),
                   style: const pw.TextStyle(fontSize: 26, fontWeight: pw.FontWeight.bold)),
               pw.SizedBox(height: 18),
               pw.BarcodeWidget(
@@ -83,14 +84,14 @@ class ReceiptScreen extends ConsumerWidget {
           children: [
             Column(
               children: [
-                const Text('Montant versé', style: TextStyle(fontSize: 13, color: kTextMuted)),
+                Text('Montant versé', style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
                 const SizedBox(height: 4),
                 Text(
                   formatMad(r.montant),
                   style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
-                const StatusChip(label: 'Paiement simulé', color: kSaffron),
+                StatusChip(label: 'Paiement simulé', color: context.colors.saffron),
               ],
             ),
             const SizedBox(height: 18),
@@ -99,25 +100,26 @@ class ReceiptScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   children: [
-                    const StatusChip(label: 'Payé', color: kEmerald),
+                    StatusChip(label: 'Payé', color: context.colors.success),
                     const SizedBox(height: 16),
                     Container(
                       padding: const EdgeInsets.all(8),
+                      // Fond blanc conservé en sombre : nécessaire à la lecture du QR.
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.colors.onMajorelle,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: QrImageView(data: r.codeRecu, size: 185),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       'Scannez pour vérifier ce reçu',
-                      style: TextStyle(fontSize: 12, color: kTextMuted),
+                      style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                     ),
-                    const Divider(height: 28, color: kBorder),
+                    Divider(height: 28, color: context.colors.border),
                     Row(
                       children: [
-                        const Text('Reçu', style: TextStyle(fontSize: 12, color: kTextMuted)),
+                        Text('Reçu', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                         const Spacer(),
                         Text(r.codeRecu, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                       ],
@@ -128,12 +130,12 @@ class ReceiptScreen extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             'Tour ${r.cycleNumero} · ${r.daretNom}',
-                            style: const TextStyle(fontSize: 12, color: kTextMuted),
+                            style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                           ),
                         ),
                         Text(
                           formatDateTime(r.datePaiement),
-                          style: const TextStyle(fontSize: 12, color: kTextMuted),
+                          style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                         ),
                       ],
                     ),

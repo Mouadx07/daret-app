@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
-import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../../shared/zellige_header.dart';
@@ -36,9 +35,9 @@ class DashboardScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
               children: [
-                Text(
-                  tr(context, 'Tableau de bord', 'لوحة القيادة'),
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                const Text(
+                  'Tableau de bord',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 14),
                 // Anneau de score de fiabilité
@@ -53,11 +52,12 @@ class DashboardScreen extends ConsumerWidget {
                           child: CustomPaint(
                             painter: RingGaugePainter(
                               progress: d.score / 100,
+                              trackColor: context.colors.track,
                               activeColor: d.score >= 80
-                                  ? kPrimary
+                                  ? context.colors.progress
                                   : d.score >= 50
-                                      ? kSaffron
-                                      : kDanger,
+                                      ? context.colors.saffron
+                                      : context.colors.danger,
                               strokeWidth: 9,
                             ),
                             child: Center(
@@ -66,10 +66,10 @@ class DashboardScreen extends ConsumerWidget {
                                 children: [
                                   Text(
                                     d.score.toStringAsFixed(0),
-                                    style: const TextStyle(
-                                        fontSize: 22, fontWeight: FontWeight.w800, color: kPrimary),
+                                    style: TextStyle(
+                                        fontSize: 22, fontWeight: FontWeight.w800, color: context.colors.accentText),
                                   ),
-                                  const Text('/ 100', style: TextStyle(fontSize: 10, color: kTextMuted)),
+                                  Text('/ 100', style: TextStyle(fontSize: 10, color: context.colors.textMuted)),
                                 ],
                               ),
                             ),
@@ -80,14 +80,14 @@ class DashboardScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Score de fiabilité',
-                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: kTextPrimary)),
+                              Text('Score de fiabilité',
+                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: context.colors.textPrimary)),
                               const SizedBox(height: 4),
                               Text(
                                 d.score >= 80
                                     ? 'Aucun retard de plus de 3 jours'
                                     : 'Des retards ont impacté votre score',
-                                style: const TextStyle(fontSize: 12, color: kTextMuted),
+                                style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                               ),
                               const SizedBox(height: 8),
                               StatusChip(
@@ -97,10 +97,10 @@ class DashboardScreen extends ConsumerWidget {
                                         ? 'Moyen'
                                         : 'À surveiller',
                                 color: d.score >= 80
-                                    ? kEmerald
+                                    ? context.colors.success
                                     : d.score >= 50
-                                        ? kSaffron
-                                        : kDanger,
+                                        ? context.colors.saffron
+                                        : context.colors.danger,
                               ),
                             ],
                           ),
@@ -119,18 +119,18 @@ class DashboardScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Total cotisé', style: TextStyle(fontSize: 12, color: kTextMuted)),
+                              Text('Total cotisé', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                               const SizedBox(height: 6),
                               FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   formatMad(d.totalCotise),
-                                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: kTextPrimary),
+                                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text('${d.daretsActives} darets actives',
-                                  style: const TextStyle(fontSize: 11, color: kTextMuted)),
+                                  style: TextStyle(fontSize: 11, color: context.colors.textMuted)),
                             ],
                           ),
                         ),
@@ -144,20 +144,20 @@ class DashboardScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Prochain tour', style: TextStyle(fontSize: 12, color: kTextMuted)),
+                              Text('Prochain tour', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                               const SizedBox(height: 6),
                               Text(
                                 d.prochaineEcheance?.daretNom ?? 'À jour',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: kTextPrimary),
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 d.prochaineEcheance != null
                                     ? formatDate(d.prochaineEcheance!.dateEcheance)
                                     : '${d.cotisationsEnAttente} en attente',
-                                style: const TextStyle(fontSize: 11, color: kTextMuted),
+                                style: TextStyle(fontSize: 11, color: context.colors.textMuted),
                               ),
                             ],
                           ),
@@ -203,15 +203,15 @@ class _ContributionsCurveCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Cotisations par tour (MAD)', style: TextStyle(fontSize: 13, color: kTextMuted)),
+            Text('Cotisations par tour (MAD)', style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
             const SizedBox(height: 12),
             contribs.when(
               data: (page) {
                 final items = page.items.take(8).toList().reversed.toList();
                 if (items.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Text('Aucune cotisation enregistrée.', style: TextStyle(color: kTextMuted)),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: Text('Aucune cotisation enregistrée.', style: TextStyle(color: context.colors.textMuted)),
                   );
                 }
                 return SizedBox(
@@ -220,13 +220,13 @@ class _ContributionsCurveCard extends StatelessWidget {
                   child: CustomPaint(
                     painter: SparklinePainter(
                       values: items.map((e) => e.montant).toList(),
-                      color: kPrimary,
+                      color: context.colors.accentText,
                     ),
                   ),
                 );
               },
               loading: () => const SizedBox(height: 76, child: Center(child: CircularProgressIndicator())),
-              error: (_, __) => const Text('Impossible de charger.', style: TextStyle(color: kTextMuted)),
+              error: (_, __) => Text('Impossible de charger.', style: TextStyle(color: context.colors.textMuted)),
             ),
           ],
         ),
@@ -259,8 +259,8 @@ class _OnTimeDonutCard extends StatelessWidget {
                   child: CustomPaint(
                     painter: RingGaugePainter(
                       progress: total == 0 ? 1.0 : paid / total,
-                      activeColor: kEmerald,
-                      trackColor: kSaffron,
+                      activeColor: context.colors.success,
+                      trackColor: context.colors.saffron,
                       strokeWidth: 9,
                     ),
                   ),
@@ -271,15 +271,15 @@ class _OnTimeDonutCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text('$paidPct % ', style: const TextStyle(fontWeight: FontWeight.w800, color: kEmerald)),
-                        const Text('payé à temps', style: TextStyle(fontSize: 13, color: kTextPrimary)),
+                        Text('$paidPct % ', style: TextStyle(fontWeight: FontWeight.w800, color: context.colors.success)),
+                        Text('payé à temps', style: TextStyle(fontSize: 13, color: context.colors.textPrimary)),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Text('$latePct % ', style: const TextStyle(fontWeight: FontWeight.w800, color: kSaffronText)),
-                        const Text('en retard', style: TextStyle(fontSize: 13, color: kTextPrimary)),
+                        Text('$latePct % ', style: TextStyle(fontWeight: FontWeight.w800, color: context.colors.saffronSoftText)),
+                        Text('en retard', style: TextStyle(fontSize: 13, color: context.colors.textPrimary)),
                       ],
                     ),
                   ],

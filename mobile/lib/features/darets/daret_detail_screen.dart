@@ -103,7 +103,7 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                               children: [
                                 IconButton(
                                   onPressed: () => context.pop(),
-                                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                                  icon: Icon(Icons.arrow_back, color: context.colors.onMajorelle),
                                 ),
                                 Expanded(
                                   child: Column(
@@ -111,12 +111,12 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                                     children: [
                                       Text(
                                         d.nom,
-                                        style: const TextStyle(
-                                            color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
+                                        style: TextStyle(
+                                            color: context.colors.onMajorelle, fontSize: 19, fontWeight: FontWeight.w800),
                                       ),
                                       Text(
                                         '${periodiciteLabel(d.periodicite)} · ${d.membresInscrits}/${d.nombreMembres} membres',
-                                        style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12),
+                                        style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.85), fontSize: 12),
                                       ),
                                     ],
                                   ),
@@ -125,12 +125,12 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                                   IconButton(
                                     tooltip: 'Modifier ou annuler',
                                     onPressed: () => context.push('/darets/${d.id}/edit'),
-                                    icon: const Icon(Icons.edit_outlined, color: Colors.white),
+                                    icon: Icon(Icons.edit_outlined, color: context.colors.onMajorelle),
                                   ),
                                 IconButton(
                                   tooltip: 'Signaler un litige',
                                   onPressed: () => _reportDialog(d.id),
-                                  icon: const Icon(Icons.flag_outlined, color: Colors.white),
+                                  icon: Icon(Icons.flag_outlined, color: context.colors.onMajorelle),
                                 ),
                               ],
                             ),
@@ -142,13 +142,13 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                                 children: [
                                   Text(
                                     activeCycle != null ? 'Cagnotte du tour ${activeCycle.numero}' : 'Cagnotte par tour',
-                                    style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12),
+                                    style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.85), fontSize: 12),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     formatMad(d.cagnotte),
-                                    style: const TextStyle(
-                                        color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
+                                    style: TextStyle(
+                                        color: context.colors.onMajorelle, fontSize: 30, fontWeight: FontWeight.w800),
                                   ),
                                 ],
                               ),
@@ -164,14 +164,14 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                             if (d.statut == 'OUVERTE') ...[
                               Card(
                                 child: ListTile(
-                                  title: const Text("Code d'invitation", style: TextStyle(fontSize: 12, color: kTextMuted)),
+                                  title: Text("Code d'invitation", style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                                   subtitle: Text(
                                     d.codeInvitation,
-                                    style: const TextStyle(
-                                        fontSize: 18, fontWeight: FontWeight.w800, color: kPrimary, letterSpacing: 2),
+                                    style: TextStyle(
+                                        fontSize: 18, fontWeight: FontWeight.w800, color: context.colors.accentText, letterSpacing: 2),
                                   ),
                                   trailing: IconButton(
-                                    icon: const Icon(Icons.copy, color: kPrimary),
+                                    icon: Icon(Icons.copy, color: context.colors.accentText),
                                     onPressed: () {
                                       Clipboard.setData(ClipboardData(text: d.codeInvitation));
                                       showSnack(context, 'Code copié : ${d.codeInvitation}');
@@ -215,9 +215,9 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
               if (activeCycle != null)
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    border: Border(top: BorderSide(color: kBorder)),
+                  decoration: BoxDecoration(
+                    color: context.colors.surface,
+                    border: Border(top: BorderSide(color: context.colors.divider)),
                   ),
                   child: SafeArea(
                     top: false,
@@ -265,7 +265,7 @@ class _CompletedDaretView extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  IconButton(onPressed: onBack, icon: const Icon(Icons.arrow_back, color: Colors.white)),
+                  IconButton(onPressed: onBack, icon: Icon(Icons.arrow_back, color: context.colors.onMajorelle)),
                   const Spacer(),
                 ],
               ),
@@ -273,20 +273,20 @@ class _CompletedDaretView extends StatelessWidget {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.colors.onMajorelle,
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: const Icon(Icons.check, color: kEmerald, size: 32),
+                child: Icon(Icons.check, color: context.colors.success, size: 32),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Cycle terminé',
-                style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800),
+                style: TextStyle(color: context.colors.onMajorelle, fontSize: 26, fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               Text(
                 '${daret.nom} · ${daret.nombreMembres} tours clôturés',
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
+                style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.85), fontSize: 13),
               ),
             ],
           ),
@@ -305,7 +305,7 @@ class _CompletedDaretView extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Versé', style: TextStyle(fontSize: 12, color: kTextMuted)),
+                            Text('Versé', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                             const SizedBox(height: 4),
                             Text(formatMad(daret.cagnotte),
                                 style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
@@ -322,7 +322,7 @@ class _CompletedDaretView extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Reçu', style: TextStyle(fontSize: 12, color: kTextMuted)),
+                            Text('Reçu', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                             const SizedBox(height: 4),
                             Text(formatMad(daret.cagnotte),
                                 style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
@@ -334,12 +334,12 @@ class _CompletedDaretView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              const Card(
+              Card(
                 child: Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   child: Text(
                     "Chacun a reçu exactement ce qu'il a versé, sans intérêt ni frais.",
-                    style: TextStyle(fontSize: 13, color: kTextMuted),
+                    style: TextStyle(fontSize: 13, color: context.colors.textMuted),
                   ),
                 ),
               ),
@@ -349,7 +349,7 @@ class _CompletedDaretView extends StatelessWidget {
                   title: const Text('Score final', style: TextStyle(fontWeight: FontWeight.w700)),
                   trailing: StatusChip(
                     label: '${(me?.score ?? 100).toStringAsFixed(0)}/100',
-                    color: kEmerald,
+                    color: context.colors.success,
                   ),
                 ),
               ),
@@ -411,20 +411,20 @@ class _MembersTab extends ConsumerWidget {
                 leading: m.ordrePassage != null
                     ? CircleAvatar(
                         radius: 16,
-                        backgroundColor: kPrimarySoft,
+                        backgroundColor: context.colors.primarySoft,
                         child: Text('${m.ordrePassage}',
-                            style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w700, fontSize: 13)),
+                            style: TextStyle(color: context.colors.accentText, fontWeight: FontWeight.w700, fontSize: 13)),
                       )
                     : InitialsAvatar(name: m.nom, radius: 18),
                 title: Text(m.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text('Score ${m.score.toStringAsFixed(0)}', style: const TextStyle(fontSize: 12, color: kTextMuted)),
+                subtitle: Text('Score ${m.score.toStringAsFixed(0)}', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    StatusChip(label: memberStatutLabel(m.statut), color: statusColor(m.statut)),
+                    StatusChip(label: memberStatutLabel(m.statut), color: statusColor(context, m.statut)),
                     if (isOrganizer && daret.statut == 'OUVERTE' && m.statut == 'EN_ATTENTE')
                       IconButton(
-                        icon: const Icon(Icons.check_circle_outline, color: kEmerald),
+                        icon: Icon(Icons.check_circle_outline, color: context.colors.success),
                         tooltip: 'Accepter',
                         onPressed: () async {
                           final ok = await runAction(
@@ -454,11 +454,11 @@ class _CyclesTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (daret.statut == 'OUVERTE') {
-      return const Card(
+      return Card(
         child: Padding(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Text('Les tours seront générés une fois l’ordre de passage fixé.',
-              style: TextStyle(color: kTextMuted)),
+              style: TextStyle(color: context.colors.textMuted)),
         ),
       );
     }
@@ -480,23 +480,23 @@ class _CyclesTab extends ConsumerWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: c.statut == 'CLOTURE'
-                          ? kEmeraldSoft
+                          ? context.colors.successSoft
                           : c.statut == 'EN_COURS'
-                              ? kPrimary
-                              : Colors.white,
+                              ? context.colors.majorelle
+                              : context.colors.surface,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: c.statut == 'A_VENIR' ? kBorder : Colors.transparent,
+                        color: c.statut == 'A_VENIR' ? context.colors.border : Colors.transparent,
                       ),
                     ),
                     child: c.statut == 'CLOTURE'
-                        ? const Icon(Icons.check, size: 15, color: kEmerald)
+                        ? Icon(Icons.check, size: 15, color: context.colors.success)
                         : Text(
                             '${c.numero}',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: c.statut == 'EN_COURS' ? Colors.white : kTextMuted,
+                              color: c.statut == 'EN_COURS' ? context.colors.onMajorelle : context.colors.textMuted,
                             ),
                           ),
                   ),
@@ -510,7 +510,7 @@ class _CyclesTab extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 'Tour ${c.numero} · ${c.beneficiaireNom}',
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: kTextPrimary),
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
                               ),
                             ),
                             if (isOrganizer && c.statut == 'EN_COURS')
@@ -539,7 +539,7 @@ class _CyclesTab extends ConsumerWidget {
                               : c.statut == 'EN_COURS'
                                   ? '${c.payees} sur ${c.total} ont cotisé · ${formatDate(c.dateEcheance)}'
                                   : 'À venir · ${formatDate(c.dateEcheance)}',
-                          style: const TextStyle(fontSize: 12, color: kTextMuted),
+                          style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                         ),
                         if (c.statut == 'EN_COURS') ...[
                           const SizedBox(height: 8),
@@ -548,8 +548,8 @@ class _CyclesTab extends ConsumerWidget {
                             child: LinearProgressIndicator(
                               value: c.total == 0 ? 0 : (c.payees / c.total).clamp(0.0, 1.0),
                               minHeight: 5,
-                              backgroundColor: kBorder,
-                              valueColor: const AlwaysStoppedAnimation<Color>(kSaffron),
+                              backgroundColor: context.colors.track,
+                              valueColor: AlwaysStoppedAnimation<Color>(context.colors.progress),
                             ),
                           ),
                         ],
@@ -578,10 +578,10 @@ class _ContributionsTab extends ConsumerWidget {
       data: (page) {
         final items = page.items.where((c) => c.daretId == daretId).toList();
         if (items.isEmpty) {
-          return const Card(
+          return Card(
             child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Aucune cotisation pour cette daret.', style: TextStyle(color: kTextMuted)),
+              padding: const EdgeInsets.all(16),
+              child: Text('Aucune cotisation pour cette daret.', style: TextStyle(color: context.colors.textMuted)),
             ),
           );
         }
@@ -593,8 +593,8 @@ class _ContributionsTab extends ConsumerWidget {
                   title: Text('Tour ${c.cycleNumero} · ${formatMad(c.montant)}',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(c.codeRecu ?? 'Échéance ${formatDate(c.dateEcheance)}',
-                      style: const TextStyle(fontSize: 12, color: kTextMuted)),
-                  trailing: StatusChip(label: paymentStatutLabel(c.statut), color: statusColor(c.statut)),
+                      style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
+                  trailing: StatusChip(label: paymentStatutLabel(c.statut), color: statusColor(context, c.statut)),
                   onTap: c.statut == 'PAYE' ? () => context.push('/receipt/${c.id}') : null,
                 ),
               ),

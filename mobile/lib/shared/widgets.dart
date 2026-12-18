@@ -35,11 +35,11 @@ class ErrorView extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: const BoxDecoration(color: kDangerSoft, shape: BoxShape.circle),
-              child: const Icon(Icons.cloud_off_rounded, size: 32, color: kDanger),
+              decoration: BoxDecoration(color: context.colors.dangerSoft, shape: BoxShape.circle),
+              child: Icon(Icons.cloud_off_rounded, size: 32, color: context.colors.danger),
             ),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: const TextStyle(color: kTextPrimary)),
+            Text(message, textAlign: TextAlign.center, style: TextStyle(color: context.colors.textPrimary)),
             const SizedBox(height: 14),
             OutlinedButton(onPressed: onRetry, child: const Text('Réessayer')),
           ]),
@@ -73,23 +73,33 @@ class StatusChip extends StatelessWidget {
   final Color color;
   const StatusChip({super.key, required this.label, required this.color});
 
+  /// Associe la couleur d'état à sa paire fond doux / texte de la palette.
+  (Color, Color) _pair(AppColors c) {
+    if (color == c.success) return (c.successSoft, c.success);
+    if (color == c.saffron) return (c.saffronSoft, c.saffronSoftText);
+    if (color == c.danger) return (c.dangerSoft, c.danger);
+    if (color == c.accentText || color == c.majorelle) return (c.primarySoft, c.primarySoftText);
+    if (color == c.textMuted) return (c.track, c.textMuted);
+    return (color.withValues(alpha: 0.14), color);
+  }
+
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
-      );
+  Widget build(BuildContext context) {
+    final (bg, fg) = _pair(context.colors);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      child: Text(label, style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 0)),
+    );
+  }
 }
 
-Color statusColor(String status) => switch (status) {
-      'ACTIF' || 'PAYE' || 'CLOTURE' || 'TERMINEE' => kEmerald,
-      'EN_COURS' || 'NOUVEAU' => kPrimary,
-      'OUVERTE' || 'EN_ATTENTE' || 'A_VENIR' => kSaffron,
-      'EN_RETARD' || 'SUSPENDU' || 'ANNULEE' => kDanger,
-      _ => kTextMuted,
+Color statusColor(BuildContext context, String status) => switch (status) {
+      'ACTIF' || 'PAYE' || 'CLOTURE' || 'TERMINEE' => context.colors.success,
+      'EN_COURS' || 'NOUVEAU' => context.colors.accentText,
+      'OUVERTE' || 'EN_ATTENTE' || 'A_VENIR' => context.colors.saffron,
+      'EN_RETARD' || 'SUSPENDU' || 'ANNULEE' => context.colors.danger,
+      _ => context.colors.textMuted,
     };
 
 class SegmentedToggle extends StatelessWidget {
@@ -108,8 +118,8 @@ class SegmentedToggle extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(12),
+        color: context.colors.track.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         children: [
@@ -121,17 +131,8 @@ class SegmentedToggle extends StatelessWidget {
                   duration: const Duration(milliseconds: 160),
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: i == index ? Colors.white : Colors.transparent,
-                    borderRadius: BorderRadius.circular(9),
-                    boxShadow: i == index
-                        ? [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
-                            ),
-                          ]
-                        : null,
+                    color: i == index ? context.colors.surface : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     labels[i],
@@ -139,7 +140,7 @@ class SegmentedToggle extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: i == index ? FontWeight.w700 : FontWeight.w500,
-                      color: i == index ? kTextPrimary : kTextMuted,
+                      color: i == index ? context.colors.textPrimary : context.colors.textMuted,
                     ),
                   ),
                 ),
@@ -174,11 +175,11 @@ class InitialsAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CircleAvatar(
         radius: radius,
-        backgroundColor: backgroundColor ?? kPrimarySoft,
+        backgroundColor: backgroundColor ?? context.colors.primarySoft,
         child: Text(
           _initials,
           style: TextStyle(
-            color: textColor ?? kPrimary,
+            color: textColor ?? context.colors.accentText,
             fontWeight: FontWeight.w700,
             fontSize: radius * 0.65,
           ),
@@ -213,9 +214,9 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final base = isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
-    final highlight = isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9);
+    final c = context.colors;
+    final base = c.track;
+    final highlight = Color.lerp(c.track, c.surface, 0.6)!;
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (_, __) {
@@ -256,22 +257,22 @@ class PaginationBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: InkWell(
                 onTap: i == page ? null : () => onPage(i),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(17),
                 child: Container(
                   width: 34,
                   height: 34,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: i == page ? kPrimary : Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: i == page ? kPrimary : kBorder),
+                    color: i == page ? context.colors.majorelle : context.colors.surface,
+                    borderRadius: BorderRadius.circular(17),
+                    border: Border.all(color: i == page ? context.colors.majorelle : context.colors.border),
                   ),
                   child: Text(
                     '${i + 1}',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: i == page ? Colors.white : kTextPrimary,
+                      color: i == page ? context.colors.onMajorelle : context.colors.textPrimary,
                     ),
                   ),
                 ),
@@ -297,7 +298,7 @@ Future<void> showYourTurnDialog(
   return showDialog(
     context: context,
     builder: (c) => Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: ZelligeHeader(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
@@ -308,35 +309,38 @@ Future<void> showYourTurnDialog(
               width: 58,
               height: 58,
               decoration: BoxDecoration(
-                color: kSaffron,
+                color: context.colors.saffron,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Icon(Icons.account_balance_wallet_outlined, color: Colors.white, size: 30),
+              child: Icon(Icons.account_balance_wallet_outlined, color: context.colors.onSaffron, size: 30),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               "C'est votre tour",
-              style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800),
+              style: context.text.headlineSmall!.copyWith(color: context.colors.onMajorelle),
             ),
             const SizedBox(height: 8),
             Text(
               '$firstName, vous recevez la cagnotte du tour $cycleNumero de $daretName.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13),
+              style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.9), fontSize: 13),
             ),
             const SizedBox(height: 16),
             Text(
               formatMad(cagnotte),
-              style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800),
+              style: context.text.headlineLarge!.copyWith(color: context.colors.onMajorelle),
             ),
             const SizedBox(height: 4),
             Text(
               'Versés par $membersCount membres · $paidCount déjà reçus',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 12),
+              style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.8), fontSize: 12),
             ),
             const SizedBox(height: 24),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: kSaffron, foregroundColor: Colors.white),
+              style: FilledButton.styleFrom(
+                backgroundColor: context.colors.onMajorelle,
+                foregroundColor: context.colors.majorelle,
+              ),
               onPressed: () {
                 Navigator.of(c).pop();
                 onViewDetail();
@@ -346,8 +350,9 @@ Future<void> showYourTurnDialog(
             const SizedBox(height: 10),
             OutlinedButton(
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
+                foregroundColor: context.colors.onMajorelle,
+                backgroundColor: Colors.transparent,
+                side: BorderSide(color: context.colors.onMajorelle.withValues(alpha: 0.35)),
               ),
               onPressed: () => Navigator.of(c).pop(),
               child: const Text('Fermer'),

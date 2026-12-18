@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_error.dart';
 import '../../core/format.dart';
-import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../../shared/zellige_header.dart';
@@ -80,8 +79,8 @@ class HomeScreen extends ConsumerWidget {
                   InitialsAvatar(
                     name: user?.nom ?? 'D',
                     radius: 22,
-                    backgroundColor: kSaffron,
-                    textColor: Colors.white,
+                    backgroundColor: context.colors.saffron,
+                    textColor: context.colors.onSaffron,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -89,20 +88,16 @@ class HomeScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${tr(context, 'Bonjour', 'مرحبا')} $firstName',
-                          style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
+                          'Bonjour $firstName',
+                          style: TextStyle(color: context.colors.onMajorelle, fontSize: 19, fontWeight: FontWeight.w800),
                         ),
                         dash.when(
                           data: (d) => Text(
-                            tr(
-                              context,
-                              '${d.daretsActives} daret${d.daretsActives > 1 ? 's' : ''} en cours',
-                              '${d.daretsActives} دارت جارية',
-                            ),
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12),
+                            '${d.daretsActives} daret${d.daretsActives > 1 ? 's' : ''} en cours',
+                            style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.85), fontSize: 12),
                           ),
                           loading: () => Text('Chargement...',
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12)),
+                              style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.85), fontSize: 12)),
                           error: (_, __) => const SizedBox.shrink(),
                         ),
                       ],
@@ -110,7 +105,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   IconButton(
                     onPressed: () => context.go('/notifications'),
-                    icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+                    icon: Icon(Icons.notifications_outlined, color: context.colors.onMajorelle),
                   ),
                 ],
               ),
@@ -151,13 +146,13 @@ class HomeScreen extends ConsumerWidget {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        Text(tr(context, 'Mes darets', 'مجموعاتي'),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        const Text('Mes darets',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
                         const Spacer(),
                         GestureDetector(
                           onTap: () => context.push('/darets'),
-                          child: Text(tr(context, 'Tout voir', 'عرض الكل'),
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: kPrimary)),
+                          child: Text('Tout voir',
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.accentText)),
                         ),
                       ],
                     ),
@@ -182,13 +177,13 @@ class HomeScreen extends ConsumerWidget {
                             const SizedBox(height: 12),
                             OutlinedButton(
                               onPressed: () => context.push('/darets/new'),
-                              child: Text(tr(context, '+ Créer une daret', '+ إنشاء دارت')),
+                              child: const Text('+ Créer une daret'),
                             ),
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: () => context.push('/darets/join'),
-                              child: Text(tr(context, 'Rejoindre avec un code', 'الانضمام برمز الدعوة'),
-                                  style: const TextStyle(color: kPrimary, fontWeight: FontWeight.w600)),
+                              child: Text('Rejoindre avec un code',
+                                  style: TextStyle(color: context.colors.accentText, fontWeight: FontWeight.w600)),
                             ),
                           ],
                         );
@@ -220,16 +215,16 @@ class _NextDueHighlightCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: const BoxDecoration(color: kEmeraldSoft, shape: BoxShape.circle),
-                child: const Icon(Icons.check, color: kEmerald, size: 20),
+                decoration: BoxDecoration(color: context.colors.successSoft, shape: BoxShape.circle),
+                child: Icon(Icons.check, color: context.colors.success, size: 20),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Aucune cotisation en attente', style: TextStyle(fontWeight: FontWeight.w700)),
-                    Text('Vous êtes à jour sur vos tours.', style: TextStyle(fontSize: 12, color: kTextMuted)),
+                    const Text('Aucune cotisation en attente', style: TextStyle(fontWeight: FontWeight.w700)),
+                    Text('Vous êtes à jour sur vos tours.', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                   ],
                 ),
               ),
@@ -250,26 +245,22 @@ class _NextDueHighlightCard extends StatelessWidget {
               children: [
                 Text(
                   formatMad(due!.montant),
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: kTextPrimary),
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
                 ),
                 const Spacer(),
                 StatusChip(
                   label: paymentStatutLabel(due!.statut),
-                  color: isLate ? kDanger : kSaffron,
+                  color: isLate ? context.colors.danger : context.colors.saffron,
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
               '${due!.daretNom} · le ${formatDate(due!.dateEcheance)}',
-              style: const TextStyle(fontSize: 13, color: kTextMuted),
+              style: TextStyle(fontSize: 13, color: context.colors.textMuted),
             ),
             const SizedBox(height: 14),
             FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: isLate ? kDanger : kSaffron,
-                foregroundColor: Colors.white,
-              ),
               onPressed: () => context.push(
                 '/pay',
                 extra: PayArgs(
@@ -301,7 +292,7 @@ class _DaretSummaryCard extends StatelessWidget {
     return Card(
       child: InkWell(
         onTap: () => context.push('/darets/${daret.id}'),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -312,31 +303,31 @@ class _DaretSummaryCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       daret.nom,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: kTextPrimary),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
                     ),
                   ),
-                  StatusChip(label: daretStatutLabel(daret.statut), color: statusColor(daret.statut)),
+                  StatusChip(label: daretStatutLabel(daret.statut), color: statusColor(context, daret.statut)),
                 ],
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
                   // Avatars empilés des membres
-                  const _MiniAvatar('A', kPrimarySoft, kPrimary),
+                  _MiniAvatar('A', context.colors.primarySoft, context.colors.accentText),
                   const SizedBox(width: 4),
                   if (daret.membresInscrits >= 2) ...[
-                    const _MiniAvatar('S', kSaffronSoft, kSaffronText),
+                    _MiniAvatar('S', context.colors.saffronSoft, context.colors.saffronSoftText),
                     const SizedBox(width: 4),
                   ],
                   if (daret.membresInscrits >= 3) ...[
-                    const _MiniAvatar('Y', kEmeraldSoft, kEmerald),
+                    _MiniAvatar('Y', context.colors.successSoft, context.colors.success),
                     const SizedBox(width: 4),
                   ],
-                  if (extra > 0) _MiniAvatar('+$extra', const Color(0xFFF1F5F9), kTextMuted),
+                  if (extra > 0) _MiniAvatar('+$extra', context.colors.track, context.colors.textMuted),
                   const Spacer(),
                   Text(
                     '${periodiciteLabel(daret.periodicite)} · ${daret.membresInscrits}/${daret.nombreMembres}',
-                    style: const TextStyle(fontSize: 12, color: kTextMuted),
+                    style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                   ),
                 ],
               ),
@@ -375,19 +366,19 @@ class _EmptyHomeState extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(color: kPrimarySoft, shape: BoxShape.circle),
-            child: const Icon(Icons.group_outlined, color: kPrimary, size: 30),
+            decoration: BoxDecoration(color: context.colors.primarySoft, shape: BoxShape.circle),
+            child: Icon(Icons.group_outlined, color: context.colors.accentText, size: 30),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             "Aucune daret pour l'instant",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: kTextPrimary),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             "Créez la vôtre ou rejoignez celle d'un proche avec son code.",
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: kTextMuted),
+            style: TextStyle(fontSize: 13, color: context.colors.textMuted),
           ),
           const SizedBox(height: 20),
           FilledButton(

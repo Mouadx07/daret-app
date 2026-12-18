@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
-import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
 import '../darets/darets_repository.dart';
@@ -12,12 +11,12 @@ import '../darets/models.dart';
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
 
-  (IconData, Color, Color) _style(String type) => switch (type) {
-        'RAPPEL_ECHEANCE' => (Icons.calendar_today_outlined, kSaffronSoft, kSaffronText),
-        'PAIEMENT_RECU' => (Icons.payments_outlined, kEmeraldSoft, kEmerald),
-        'VOTRE_TOUR' => (Icons.account_balance_wallet_outlined, kPrimarySoft, kPrimary),
-        'ORDRE_FIXE' => (Icons.grid_view_rounded, kPrimarySoft, kPrimary),
-        _ => (Icons.person_outline, kPrimarySoft, kPrimary),
+  (IconData, Color, Color) _style(AppColors c, String type) => switch (type) {
+        'RAPPEL_ECHEANCE' => (Icons.calendar_today_outlined, c.saffronSoft, c.saffronSoftText),
+        'PAIEMENT_RECU' => (Icons.payments_outlined, c.successSoft, c.success),
+        'VOTRE_TOUR' => (Icons.account_balance_wallet_outlined, c.primarySoft, c.primarySoftText),
+        'ORDRE_FIXE' => (Icons.grid_view_rounded, c.primarySoft, c.primarySoftText),
+        _ => (Icons.person_outline, c.primarySoft, c.primarySoftText),
       };
 
   bool _isToday(DateTime d) {
@@ -59,42 +58,42 @@ class NotificationsScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        tr(context, 'Notifications', 'الإشعارات'),
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                      const Text(
+                        'Notifications',
+                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
                       ),
                       const Spacer(),
                       if (items.any((n) => !n.lue))
                         GestureDetector(
                           onTap: () => _markAllRead(context, ref, items),
                           child: Text(
-                            tr(context, 'Tout lire', 'قراءة الكل'),
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: kPrimary),
+                            'Tout lire',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.accentText),
                           ),
                         ),
                     ],
                   ),
                   const SizedBox(height: 14),
                   if (items.isEmpty)
-                    const Card(
+                    Card(
                       child: Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Text('Aucune notification.', style: TextStyle(color: kTextMuted)),
+                        padding: const EdgeInsets.all(20),
+                        child: Text('Aucune notification.', style: TextStyle(color: context.colors.textMuted)),
                       ),
                     )
                   else ...[
                     if (today.isNotEmpty) ...[
-                      const Text("Aujourd'hui",
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                      Text("Aujourd'hui",
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                       const SizedBox(height: 6),
-                      for (final n in today) _NotifCard(n: n, style: _style(n.type), ref: ref),
+                      for (final n in today) _NotifCard(n: n, style: _style(context.colors, n.type), ref: ref),
                       const SizedBox(height: 12),
                     ],
                     if (earlier.isNotEmpty) ...[
-                      const Text('Plus tôt',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                      Text('Plus tôt',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                       const SizedBox(height: 6),
-                      for (final n in earlier) _NotifCard(n: n, style: _style(n.type), ref: ref),
+                      for (final n in earlier) _NotifCard(n: n, style: _style(context.colors, n.type), ref: ref),
                     ],
                   ],
                 ],
@@ -145,13 +144,13 @@ class _NotifCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: n.lue ? FontWeight.w500 : FontWeight.w700,
-                        color: kTextPrimary,
+                        color: context.colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       formatDateTime(n.dateEnvoi),
-                      style: const TextStyle(fontSize: 12, color: kTextMuted),
+                      style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                     ),
                   ],
                 ),
@@ -162,7 +161,7 @@ class _NotifCard extends StatelessWidget {
                   width: 8,
                   height: 8,
                   margin: const EdgeInsets.only(top: 6),
-                  decoration: const BoxDecoration(color: kSaffron, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: context.colors.saffron, shape: BoxShape.circle),
                 ),
               ],
             ],

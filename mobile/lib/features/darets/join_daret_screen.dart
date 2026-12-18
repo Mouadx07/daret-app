@@ -50,16 +50,16 @@ class _JoinDaretScreenState extends ConsumerState<JoinDaretScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
+          Text(
             "Saisissez le code reçu de l'organisateur.",
-            style: TextStyle(fontSize: 14, color: kTextMuted),
+            style: TextStyle(fontSize: 14, color: context.colors.textMuted),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _code,
             textCapitalization: TextCapitalization.characters,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: 4, color: kPrimary),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: 4, color: context.colors.accentText),
             decoration: const InputDecoration(
               hintText: 'DRT-4K9X',
               contentPadding: EdgeInsets.symmetric(vertical: 18, horizontal: 16),
@@ -74,12 +74,12 @@ class _JoinDaretScreenState extends ConsumerState<JoinDaretScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: kSaffronSoft,
+              color: context.colors.saffronSoft,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text(
+            child: Text(
               "L'organisateur doit accepter votre demande avant le démarrage.",
-              style: TextStyle(color: kSaffronText, fontSize: 13),
+              style: TextStyle(color: context.colors.saffronSoftText, fontSize: 13),
             ),
           ),
         ],

@@ -24,12 +24,12 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   List<Member>? _members;
   bool _saving = false;
 
-  static const _badgeColors = [
-    (kPrimary, Colors.white),
-    (kSaffronSoft, kSaffronText),
-    (kEmeraldSoft, kEmerald),
-    (kDangerSoft, kDanger),
-  ];
+  List<(Color, Color)> _badgeColors(AppColors c) => [
+        (c.majorelle, c.onMajorelle),
+        (c.primarySoft, c.primarySoftText),
+        (c.saffronSoft, c.saffronSoftText),
+        (c.successSoft, c.success),
+      ];
 
   Future<void> _submit() async {
     setState(() => _saving = true);
@@ -101,7 +101,8 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                             });
                           },
                           itemBuilder: (_, i) {
-                            final pair = _badgeColors[i % _badgeColors.length];
+                            final badges = _badgeColors(context.colors);
+                            final pair = badges[i % badges.length];
                             return Card(
                               key: ValueKey(list[i].membershipId),
                               child: ListTile(
@@ -112,7 +113,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                                       style: TextStyle(color: pair.$2, fontWeight: FontWeight.w700, fontSize: 13)),
                                 ),
                                 title: Text(list[i].nom, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                trailing: const Icon(Icons.drag_indicator, color: kTextMuted),
+                                trailing: Icon(Icons.drag_indicator, color: context.colors.textMuted),
                               ),
                             );
                           },
@@ -127,11 +128,11 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                                   child: ListTile(
                                     leading: CircleAvatar(
                                       radius: 15,
-                                      backgroundColor: _badgeColors[i % _badgeColors.length].$1,
+                                      backgroundColor: _badgeColors(context.colors)[i % 4].$1,
                                       child: Text(
                                         '${i + 1}',
                                         style: TextStyle(
-                                          color: _badgeColors[i % _badgeColors.length].$2,
+                                          color: _badgeColors(context.colors)[i % 4].$2,
                                           fontWeight: FontWeight.w700,
                                           fontSize: 13,
                                         ),
@@ -145,21 +146,21 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                             Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: kEmeraldSoft,
+                                color: context.colors.successSoft,
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: const Row(
+                              child: Row(
                                 children: [
-                                  Icon(Icons.verified_user_outlined, color: kEmerald, size: 20),
-                                  SizedBox(width: 10),
+                                  Icon(Icons.verified_user_outlined, color: context.colors.success, size: 20),
+                                  const SizedBox(width: 10),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text('Tirage vérifiable',
-                                            style: TextStyle(fontWeight: FontWeight.w700, color: kEmerald, fontSize: 13)),
+                                            style: TextStyle(fontWeight: FontWeight.w700, color: context.colors.success, fontSize: 13)),
                                         Text('Graine cryptographique enregistrée au lancement',
-                                            style: TextStyle(fontSize: 12, color: kEmerald)),
+                                            style: TextStyle(fontSize: 12, color: context.colors.success)),
                                       ],
                                     ),
                                   ),
@@ -180,9 +181,9 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                           : "Valider l'ordre"),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   "L'ordre est figé au démarrage.",
-                  style: TextStyle(fontSize: 12, color: kTextMuted),
+                  style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                 ),
               ],
             ),

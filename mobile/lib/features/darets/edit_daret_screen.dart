@@ -81,8 +81,8 @@ class _EditDaretScreenState extends ConsumerState<EditDaretScreen> {
         content: const Text('Les membres seront prévenus. Cette action est définitive.'),
         actions: [
           TextButton(onPressed: () => c.pop(false), child: const Text('Retour')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: kDanger),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: context.colors.danger),
             onPressed: () => c.pop(true),
             child: const Text('Annuler la daret'),
           ),
@@ -126,17 +126,17 @@ class _EditDaretScreenState extends ConsumerState<EditDaretScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: kSaffronSoft,
+                    color: context.colors.saffronSoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
+                  child: Text(
                     "Modifiable tant que la daret n'a pas démarré.",
-                    style: TextStyle(color: kSaffronText, fontSize: 13, fontWeight: FontWeight.w500),
+                    style: TextStyle(color: context.colors.saffronSoftText, fontSize: 13, fontWeight: FontWeight.w500),
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text('Nom de la daret',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                Text('Nom de la daret',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _nom,
@@ -149,8 +149,8 @@ class _EditDaretScreenState extends ConsumerState<EditDaretScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Cotisation (MAD)',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                          Text('Cotisation (MAD)',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _montant,
@@ -168,8 +168,8 @@ class _EditDaretScreenState extends ConsumerState<EditDaretScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Membres',
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                          Text('Membres',
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _membres,
@@ -185,7 +185,7 @@ class _EditDaretScreenState extends ConsumerState<EditDaretScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text('Périodicité', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                Text('Périodicité', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -200,16 +200,16 @@ class _EditDaretScreenState extends ConsumerState<EditDaretScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 11),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: _periodIndex == i ? kPrimary : Colors.white,
+                                color: _periodIndex == i ? context.colors.majorelle : context.colors.surface,
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: _periodIndex == i ? kPrimary : kBorder),
+                                border: Border.all(color: _periodIndex == i ? context.colors.majorelle : context.colors.border),
                               ),
                               child: Text(
                                 _periodLabels[i],
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: _periodIndex == i ? Colors.white : kTextPrimary,
+                                  color: _periodIndex == i ? context.colors.onMajorelle : context.colors.textPrimary,
                                 ),
                               ),
                             ),
@@ -219,15 +219,15 @@ class _EditDaretScreenState extends ConsumerState<EditDaretScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text('Date de début',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                Text('Date de début',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                 const SizedBox(height: 6),
                 InkWell(
                   onTap: _pickDate,
                   borderRadius: BorderRadius.circular(12),
                   child: InputDecorator(
-                    decoration: const InputDecoration(
-                      suffixIcon: Icon(Icons.calendar_today_outlined, size: 18, color: kTextMuted),
+                    decoration: InputDecoration(
+                      suffixIcon: Icon(Icons.calendar_today_outlined, size: 18, color: context.colors.textMuted),
                     ),
                     child: Text(formatDate(_dateDebut)),
                   ),
@@ -240,15 +240,15 @@ class _EditDaretScreenState extends ConsumerState<EditDaretScreen> {
                 const SizedBox(height: 10),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: kDanger,
-                    side: const BorderSide(color: kDanger),
+                    foregroundColor: context.colors.danger,
+                    side: BorderSide(color: context.colors.danger),
                   ),
                   onPressed: _cancelDaret,
                   child: const Text('Annuler la daret'),
                 ),
                 const SizedBox(height: 8),
-                const Center(
-                  child: Text('Les membres seront prévenus.', style: TextStyle(fontSize: 12, color: kTextMuted)),
+                Center(
+                  child: Text('Les membres seront prévenus.', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                 ),
               ],
             ),

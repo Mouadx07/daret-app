@@ -61,10 +61,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       };
 
   Color get _strengthColor => switch (_strength) {
-        0 => kBorder,
-        1 || 2 => kDanger,
-        3 => kSaffron,
-        _ => kEmerald,
+        0 => context.colors.border,
+        1 || 2 => context.colors.danger,
+        3 => context.colors.saffron,
+        _ => context.colors.success,
       };
 
   Future<void> _submit() async {
@@ -93,7 +93,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Nom complet', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                Text('Nom complet', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _nom,
@@ -102,20 +102,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   validator: (v) => (v == null || v.trim().isEmpty) ? 'Nom obligatoire' : null,
                 ),
                 const SizedBox(height: 14),
-                const Text('E-mail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                Text('E-mail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     hintText: 'amine@exemple.ma',
-                    suffixIcon: emailValid ? const Icon(Icons.check, color: kEmerald, size: 20) : null,
+                    suffixIcon: emailValid ? Icon(Icons.check, color: context.colors.success, size: 20) : null,
                   ),
                   validator: (v) => (v == null || !v.contains('@')) ? 'E-mail invalide' : null,
                 ),
                 const SizedBox(height: 14),
-                const Text('Téléphone (facultatif)',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                Text('Téléphone (facultatif)',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _tel,
@@ -123,7 +123,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   decoration: const InputDecoration(hintText: '+212 6 00 00 00 00'),
                 ),
                 const SizedBox(height: 14),
-                const Text('Mot de passe', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                Text('Mot de passe', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _password,
@@ -134,7 +134,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       onPressed: () => setState(() => _hidden = !_hidden),
                       child: Text(
                         _hidden ? 'Afficher' : 'Masquer',
-                        style: const TextStyle(fontSize: 12, color: kPrimary, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 12, color: context.colors.accentText, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
@@ -149,7 +149,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           height: 4,
                           margin: EdgeInsets.only(right: i < 4 ? 6 : 0),
                           decoration: BoxDecoration(
-                            color: _strength >= i ? _strengthColor : kBorder,
+                            color: _strength >= i ? _strengthColor : context.colors.border,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -157,14 +157,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(_strengthLabel, style: const TextStyle(fontSize: 12, color: kTextMuted)),
+                Text(_strengthLabel, style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: kBorder),
+                    color: context.colors.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: context.colors.border),
                   ),
                   child: Column(
                     children: [
@@ -177,8 +177,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text('Confirmer le mot de passe',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                Text('Confirmer le mot de passe',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _confirm,
@@ -190,10 +190,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 FilledButton(
                   onPressed: _loading ? null : _submit,
                   child: _loading
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.onMajorelle),
                         )
                       : const Text('Créer mon compte'),
                 ),
@@ -214,9 +214,9 @@ class _RuleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          Icon(ok ? Icons.check : Icons.radio_button_unchecked, size: 16, color: ok ? kEmerald : kTextMuted),
+          Icon(ok ? Icons.check : Icons.radio_button_unchecked, size: 16, color: ok ? context.colors.success : context.colors.textMuted),
           const SizedBox(width: 8),
-          Text(text, style: TextStyle(fontSize: 12, color: ok ? kEmerald : kTextMuted, fontWeight: FontWeight.w500)),
+          Text(text, style: TextStyle(fontSize: 12, color: ok ? context.colors.success : context.colors.textMuted, fontWeight: FontWeight.w500)),
         ],
       );
 }

@@ -1,7 +1,9 @@
 import 'package:intl/intl.dart';
 
+/// Montant au format "5 000 MAD" : espace fine insécable entre les milliers,
+/// espace insécable avant la devise.
 String formatMad(double v) =>
-    '${NumberFormat('#,##0.##', 'en_US').format(v).replaceAll(',', ' ')} MAD';
+    '${NumberFormat('#,##0.##', 'en_US').format(v).replaceAll(',', '\u202F')}\u00A0MAD';
 
 String formatDate(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
 

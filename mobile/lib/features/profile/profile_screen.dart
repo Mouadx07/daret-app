@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/l10n.dart';
 import '../../core/settings_controller.dart';
 import '../../core/theme.dart';
 import '../../shared/widgets.dart';
@@ -100,6 +99,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final user = ref.watch(authControllerProvider).user;
     final settings = ref.watch(settingsProvider);
     if (user == null) return const Scaffold(body: SizedBox.shrink());
+    final c = context.colors;
 
     return Scaffold(
       body: ListView(
@@ -113,18 +113,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 InitialsAvatar(
                   name: user.nom,
                   radius: 34,
-                  backgroundColor: kSaffron,
-                  textColor: Colors.white,
+                  backgroundColor: c.saffron,
+                  textColor: c.onSaffron,
                 ),
                 const SizedBox(height: 12),
                 Text(
                   user.nom,
-                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: c.onMajorelle, fontSize: 20, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${user.isAdmin ? 'Administrateur' : 'Membre'} · score ${user.score.toStringAsFixed(0)}',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
+                  style: TextStyle(color: c.onMajorelle.withValues(alpha: 0.85), fontSize: 13),
                 ),
               ],
             ),
@@ -137,70 +137,75 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.person_outline),
-                    title: Text(tr(context, 'Modifier mon profil', 'تعديل الملف الشخصي'),
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    trailing: const Icon(Icons.chevron_right, color: kTextMuted),
+                    title: const Text('Modifier mon profil',
+                        style: TextStyle(fontWeight: FontWeight.w600)),
+                    trailing: Icon(Icons.chevron_right, color: c.textMuted),
                     onTap: () => _editProfileDialog(user),
                   ),
                 ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.lock_outline),
-                    title: Text(tr(context, 'Changer le mot de passe', 'تغيير كلمة المرور'),
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    trailing: const Icon(Icons.chevron_right, color: kTextMuted),
+                    title: const Text('Changer le mot de passe',
+                        style: TextStyle(fontWeight: FontWeight.w600)),
+                    trailing: Icon(Icons.chevron_right, color: c.textMuted),
                     onTap: _changePasswordDialog,
                   ),
                 ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.notifications_outlined),
-                    title: Text(tr(context, 'Rappels J-3, J-1, jour J', 'تذكيرات قبل الموعد'),
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    trailing: StatusChip(label: tr(context, 'Activés', 'مفعلة'), color: kEmerald),
+                    title: const Text('Rappels J-3, J-1, jour J',
+                        style: TextStyle(fontWeight: FontWeight.w600)),
+                    trailing: StatusChip(label: 'Activés', color: c.success),
                   ),
                 ),
                 Card(
-                  child: SwitchListTile(
-                    secondary: const Icon(Icons.dark_mode_outlined),
-                    title: Text(tr(context, 'Mode sombre', 'الوضع الداكن'),
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                    value: settings.isDark,
-                    onChanged: (v) => ref.read(settingsProvider.notifier).toggleDark(v),
-                  ),
-                ),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.translate_outlined),
-                    title: const Text('Langue / اللغة', style: TextStyle(fontWeight: FontWeight.w600)),
-                    trailing: SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'fr', label: Text('FR')),
-                        ButtonSegment(value: 'ar', label: Text('AR')),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.contrast_rounded, color: c.textMuted),
+                            const SizedBox(width: 16),
+                            Text('Apparence', style: context.text.titleSmall),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SegmentedButton<ThemeMode>(
+                          showSelectedIcon: false,
+                          segments: const [
+                            ButtonSegment(value: ThemeMode.system, label: Text('Système')),
+                            ButtonSegment(value: ThemeMode.light, label: Text('Clair')),
+                            ButtonSegment(value: ThemeMode.dark, label: Text('Sombre')),
+                          ],
+                          selected: {settings.themeMode},
+                          onSelectionChanged: (s) => ref.read(settingsProvider.notifier).setThemeMode(s.first),
+                        ),
                       ],
-                      selected: {settings.locale.languageCode},
-                      onSelectionChanged: (s) => ref.read(settingsProvider.notifier).setLocale(s.first),
                     ),
                   ),
                 ),
                 if (user.isAdmin)
                   Card(
                     child: ListTile(
-                      leading: const Icon(Icons.admin_panel_settings_outlined, color: kPrimary),
-                      title: Text(tr(context, 'Espace administration', 'فضاء الإدارة'),
-                          style: const TextStyle(fontWeight: FontWeight.w700, color: kPrimary)),
-                      trailing: const Icon(Icons.chevron_right, color: kPrimary),
+                      leading: Icon(Icons.admin_panel_settings_outlined, color: c.accentText),
+                      title: Text('Espace administration',
+                          style: TextStyle(fontWeight: FontWeight.w700, color: c.accentText)),
+                      trailing: Icon(Icons.chevron_right, color: c.accentText),
                       onTap: () => context.push('/admin'),
                     ),
                   ),
                 Card(
                   child: ExpansionTile(
-                    leading: const Icon(Icons.slideshow_outlined, color: kSaffronText),
-                    title: Text(tr(context, 'Aperçu Démo Jury', 'معاينة العرض التقديمي'),
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    leading: Icon(Icons.slideshow_outlined, color: c.saffronSoftText),
+                    title: const Text('Aperçu Démo Jury',
+                        style: TextStyle(fontWeight: FontWeight.w600)),
                     children: [
                       ListTile(
-                        leading: const Icon(Icons.account_balance_wallet_outlined, color: kPrimary),
+                        leading: Icon(Icons.account_balance_wallet_outlined, color: c.accentText),
                         title: const Text('Modal « C\'est votre tour »'),
                         onTap: () => showYourTurnDialog(
                           context,
@@ -214,7 +219,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                       ListTile(
-                        leading: const Icon(Icons.warning_amber_rounded, color: kDanger),
+                        leading: Icon(Icons.warning_amber_rounded, color: c.danger),
                         title: const Text('Écran « Paiement en retard »'),
                         onTap: () => context.push(
                           '/pay',
@@ -236,11 +241,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 18),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: kDanger,
-                    side: const BorderSide(color: kDanger),
+                    foregroundColor: c.danger,
+                    side: BorderSide(color: c.danger),
                   ),
                   onPressed: () => ref.read(authControllerProvider.notifier).logout(),
-                  child: Text(tr(context, 'Se déconnecter', 'تسجيل الخروج')),
+                  child: const Text('Se déconnecter'),
                 ),
               ],
             ),

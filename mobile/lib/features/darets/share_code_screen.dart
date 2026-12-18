@@ -33,17 +33,17 @@ class ShareCodeScreen extends ConsumerWidget {
                     children: [
                       IconButton(
                         onPressed: () => context.go('/'),
-                        icon: const Icon(Icons.close, color: Colors.white),
+                        icon: Icon(Icons.close, color: context.colors.onMajorelle),
                       ),
                       const Spacer(),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
+                          color: context.colors.onMajorelle.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Text('Daret créée',
-                            style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                        child: Text('Daret créée',
+                            style: TextStyle(color: context.colors.onMajorelle, fontSize: 12, fontWeight: FontWeight.w600)),
                       ),
                       const Spacer(),
                       const SizedBox(width: 48),
@@ -53,12 +53,12 @@ class ShareCodeScreen extends ConsumerWidget {
                   Text(
                     d.nom,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800),
+                    style: TextStyle(color: context.colors.onMajorelle, fontSize: 26, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Invitez ${d.nombreMembres - 1} personnes à la rejoindre',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
+                    style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.85), fontSize: 13),
                   ),
                 ],
               ),
@@ -73,21 +73,21 @@ class ShareCodeScreen extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                       child: Column(
                         children: [
-                          const Text("Code d'invitation", style: TextStyle(fontSize: 12, color: kTextMuted)),
+                          Text("Code d'invitation", style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                           const SizedBox(height: 10),
                           SelectableText(
                             d.codeInvitation,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w800,
-                              color: kPrimary,
+                              color: context.colors.accentText,
                               letterSpacing: 4,
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
+                          Text(
                             "Valable jusqu'au démarrage",
-                            style: TextStyle(fontSize: 12, color: kTextMuted),
+                            style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                           ),
                         ],
                       ),
@@ -116,12 +116,12 @@ class ShareCodeScreen extends ConsumerWidget {
                     child: ListTile(
                       title: const Text('Membres', style: TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text('${d.membresInscrits} sur ${d.nombreMembres} inscrits',
-                          style: const TextStyle(fontSize: 12, color: kTextMuted)),
+                          style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                       trailing: InitialsAvatar(
                         name: d.organisateurNom,
                         radius: 16,
-                        backgroundColor: kSaffronSoft,
-                        textColor: kSaffronText,
+                        backgroundColor: context.colors.saffronSoft,
+                        textColor: context.colors.saffronSoftText,
                       ),
                       onTap: () => context.pushReplacement('/darets/${d.id}'),
                     ),
@@ -129,8 +129,8 @@ class ShareCodeScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: () => context.pushReplacement('/darets/${d.id}'),
-                    child: const Text('Voir le détail de la daret →',
-                        style: TextStyle(color: kPrimary, fontWeight: FontWeight.w600)),
+                    child: Text('Voir le détail de la daret →',
+                        style: TextStyle(color: context.colors.accentText, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),

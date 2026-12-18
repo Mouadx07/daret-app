@@ -48,25 +48,22 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F172A),
-        foregroundColor: Colors.white,
-        title: const Text('Vérifier un reçu', style: TextStyle(color: Colors.white)),
+        title: const Text('Vérifier un reçu'),
         actions: [
           IconButton(
             tooltip: _cameraActive ? 'Désactiver caméra' : 'Activer caméra',
             onPressed: () => setState(() => _cameraActive = !_cameraActive),
-            icon: Icon(_cameraActive ? Icons.videocam_off_outlined : Icons.videocam_outlined, color: Colors.white),
+            icon: Icon(_cameraActive ? Icons.videocam_off_outlined : Icons.videocam_outlined),
           ),
         ],
       ),
       body: Column(
         children: [
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Placez le QR code dans le cadre',
-            style: TextStyle(color: Colors.white70, fontSize: 13),
+            style: TextStyle(color: context.colors.textMuted, fontSize: 13),
           ),
           Expanded(
             child: Center(
@@ -78,6 +75,7 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
+                      ColoredBox(color: context.colors.surface),
                       if (_cameraActive)
                         MobileScanner(
                           onDetect: (capture) {
@@ -86,21 +84,21 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
                               _verify(code);
                             }
                           },
-                          errorBuilder: (_, __) => const Center(
+                          errorBuilder: (_, __) => Center(
                             child: Text(
                               'Caméra indisponible\nUtilisez la saisie ci-dessous',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.white54, fontSize: 12),
+                              style: TextStyle(color: context.colors.textMuted, fontSize: 12),
                             ),
                           ),
                         ),
                       CustomPaint(
-                        painter: _ScannerFramePainter(),
+                        painter: _ScannerFramePainter(context.colors.saffron),
                         child: Center(
                           child: Container(
                             height: 2,
                             margin: const EdgeInsets.symmetric(horizontal: 20),
-                            color: kSaffron,
+                            color: context.colors.saffron,
                           ),
                         ),
                       ),
@@ -113,8 +111,8 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
           Container(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
             decoration: BoxDecoration(
-              color: Theme.of(context).cardTheme.color ?? Colors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              color: context.colors.surface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -144,8 +142,8 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
                       Container(
                         width: 40,
                         height: 40,
-                        decoration: const BoxDecoration(color: kEmeraldSoft, shape: BoxShape.circle),
-                        child: const Icon(Icons.check, color: kEmerald),
+                        decoration: BoxDecoration(color: context.colors.successSoft, shape: BoxShape.circle),
+                        child: Icon(Icons.check, color: context.colors.success),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -156,7 +154,7 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
                                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                             Text(
                               '${_receipt!.codeRecu} · ${formatMad(_receipt!.montant)} · ${_receipt!.membreNom}',
-                              style: const TextStyle(fontSize: 12, color: kTextMuted),
+                              style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                             ),
                           ],
                         ),
@@ -174,10 +172,13 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
 }
 
 class _ScannerFramePainter extends CustomPainter {
+  final Color color;
+  _ScannerFramePainter(this.color);
+
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = kSaffron
+      ..color = color
       ..strokeWidth = 4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
@@ -191,5 +192,5 @@ class _ScannerFramePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ScannerFramePainter oldDelegate) => oldDelegate.color != color;
 }

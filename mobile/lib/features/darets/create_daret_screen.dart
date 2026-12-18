@@ -88,7 +88,7 @@ class _CreateDaretScreenState extends ConsumerState<CreateDaretScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('Nom de la daret', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+            Text('Nom de la daret', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
             const SizedBox(height: 6),
             TextFormField(
               controller: _nom,
@@ -102,8 +102,8 @@ class _CreateDaretScreenState extends ConsumerState<CreateDaretScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Cotisation (MAD)',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                      Text('Cotisation (MAD)',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _montant,
@@ -122,8 +122,8 @@ class _CreateDaretScreenState extends ConsumerState<CreateDaretScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Membres (3 à 20)',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                      Text('Membres (3 à 20)',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _membres,
@@ -140,7 +140,7 @@ class _CreateDaretScreenState extends ConsumerState<CreateDaretScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            const Text('Périodicité', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+            Text('Périodicité', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -155,16 +155,16 @@ class _CreateDaretScreenState extends ConsumerState<CreateDaretScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 11),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: _periodIndex == i ? kPrimary : Colors.white,
+                            color: _periodIndex == i ? context.colors.majorelle : context.colors.surface,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: _periodIndex == i ? kPrimary : kBorder),
+                            border: Border.all(color: _periodIndex == i ? context.colors.majorelle : context.colors.border),
                           ),
                           child: Text(
                             _periodLabels[i],
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: _periodIndex == i ? Colors.white : kTextPrimary,
+                              color: _periodIndex == i ? context.colors.onMajorelle : context.colors.textPrimary,
                             ),
                           ),
                         ),
@@ -174,14 +174,14 @@ class _CreateDaretScreenState extends ConsumerState<CreateDaretScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            const Text('Date de début', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+            Text('Date de début', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
             const SizedBox(height: 6),
             InkWell(
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(12),
               child: InputDecorator(
-                decoration: const InputDecoration(
-                  suffixIcon: Icon(Icons.calendar_today_outlined, size: 18, color: kTextMuted),
+                decoration: InputDecoration(
+                  suffixIcon: Icon(Icons.calendar_today_outlined, size: 18, color: context.colors.textMuted),
                 ),
                 child: Text(formatDate(_dateDebut)),
               ),
@@ -191,26 +191,26 @@ class _CreateDaretScreenState extends ConsumerState<CreateDaretScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: kPrimarySoft,
+                color: context.colors.primarySoft,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: kPrimary.withValues(alpha: 0.2)),
+                border: Border.all(color: context.colors.accentText.withValues(alpha: 0.2)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Cagnotte par tour (${m.toStringAsFixed(0)} × $n)',
-                    style: const TextStyle(fontSize: 12, color: kPrimary, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 12, color: context.colors.accentText, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     formatMad(cagnotte),
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: kPrimary),
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: context.colors.accentText),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     "Pas d'intérêt, pas de frais.",
-                    style: TextStyle(fontSize: 12, color: kTextMuted),
+                    style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                   ),
                 ],
               ),

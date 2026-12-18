@@ -38,7 +38,7 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
             if (daret != null)
               Text(
                 '${daret.nom} · ${daret.membresInscrits} sur ${daret.nombreMembres}',
-                style: const TextStyle(fontSize: 12, color: kTextMuted, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 12, color: context.colors.textMuted, fontWeight: FontWeight.w500),
               ),
           ],
         ),
@@ -61,10 +61,10 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
               const SizedBox(height: 16),
               if (_tab == 1) ...[
                 if (pending.isEmpty)
-                  const Card(
+                  Card(
                     child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Text("Aucune demande d'adhésion en attente.", style: TextStyle(color: kTextMuted)),
+                      padding: const EdgeInsets.all(20),
+                      child: Text("Aucune demande d'adhésion en attente.", style: TextStyle(color: context.colors.textMuted)),
                     ),
                   )
                 else
@@ -76,7 +76,7 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
                           children: [
                             Row(
                               children: [
-                                InitialsAvatar(name: m.nom, radius: 20, backgroundColor: kEmeraldSoft, textColor: kEmerald),
+                                InitialsAvatar(name: m.nom, radius: 20, backgroundColor: context.colors.successSoft, textColor: context.colors.success),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
@@ -84,7 +84,7 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
                                     children: [
                                       Text(m.nom, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                                       Text('Score ${m.score.toStringAsFixed(0)} / 100',
-                                          style: const TextStyle(fontSize: 12, color: kTextMuted)),
+                                          style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                                     ],
                                   ),
                                 ),
@@ -112,8 +112,8 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
                                   child: OutlinedButton(
                                     style: OutlinedButton.styleFrom(
                                       minimumSize: const Size.fromHeight(42),
-                                      foregroundColor: kDanger,
-                                      side: const BorderSide(color: kDanger),
+                                      foregroundColor: context.colors.danger,
+                                      side: BorderSide(color: context.colors.danger),
                                     ),
                                     onPressed: () async {
                                       final ok = await runAction(
@@ -142,8 +142,8 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
                           InitialsAvatar(
                             name: m.nom,
                             radius: 18,
-                            backgroundColor: m.statut == 'SUSPENDU' ? kDangerSoft : kSaffronSoft,
-                            textColor: m.statut == 'SUSPENDU' ? kDanger : kSaffronText,
+                            backgroundColor: m.statut == 'SUSPENDU' ? context.colors.dangerSoft : context.colors.saffronSoft,
+                            textColor: m.statut == 'SUSPENDU' ? context.colors.danger : context.colors.saffronSoftText,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -152,7 +152,7 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
                               children: [
                                 Text(m.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
                                 Text('Score ${m.score.toStringAsFixed(0)}',
-                                    style: const TextStyle(fontSize: 12, color: kTextMuted)),
+                                    style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                               ],
                             ),
                           ),
@@ -160,8 +160,8 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
                             OutlinedButton(
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size(100, 36),
-                                foregroundColor: m.statut == 'SUSPENDU' ? kPrimary : kDanger,
-                                side: BorderSide(color: m.statut == 'SUSPENDU' ? kPrimary : kDanger),
+                                foregroundColor: m.statut == 'SUSPENDU' ? context.colors.accentText : context.colors.danger,
+                                side: BorderSide(color: m.statut == 'SUSPENDU' ? context.colors.accentText : context.colors.danger),
                               ),
                               onPressed: () async {
                                 final next = m.statut == 'SUSPENDU' ? 'ACTIF' : 'SUSPENDU';
@@ -178,7 +178,7 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
                               ),
                             )
                           else
-                            const StatusChip(label: 'Organisateur', color: kPrimary),
+                            StatusChip(label: 'Organisateur', color: context.colors.accentText),
                         ],
                       ),
                     ),

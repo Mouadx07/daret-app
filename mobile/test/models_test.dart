@@ -31,6 +31,6 @@ void main() {
   });
 
   test('formatMad groupe les milliers', () {
-    expect(formatMad(1500), '1 500 MAD');
+    expect(formatMad(1500), '1\u202F500\u00A0MAD');
   });
 }

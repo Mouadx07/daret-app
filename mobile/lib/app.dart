@@ -19,9 +19,10 @@ class DaretApp extends ConsumerWidget {
       darkTheme: buildDarkTheme(),
       themeMode: settings.themeMode,
       routerConfig: ref.watch(routerProvider),
-      locale: settings.locale,
-      supportedLocales: const [Locale('fr'), Locale('ar'), Locale('en')],
+      locale: const Locale('fr'),
+      supportedLocales: const [Locale('fr')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => AppBackground(child: child ?? const SizedBox.shrink()),
     );
   }
 }

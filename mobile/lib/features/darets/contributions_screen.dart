@@ -79,16 +79,16 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                           decoration: BoxDecoration(
-                            color: _filterIdx == i ? kPrimary : Colors.white,
+                            color: _filterIdx == i ? context.colors.majorelle : context.colors.surface,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: _filterIdx == i ? kPrimary : kBorder),
+                            border: Border.all(color: _filterIdx == i ? context.colors.majorelle : context.colors.border),
                           ),
                           child: Text(
                             _labels[i],
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: _filterIdx == i ? Colors.white : kTextPrimary,
+                              color: _filterIdx == i ? context.colors.onMajorelle : context.colors.textPrimary,
                             ),
                           ),
                         ),
@@ -111,8 +111,8 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
                 : _error != null
                     ? ErrorView(message: _error!, onRetry: () => _load(page: _page))
                     : _items.isEmpty
-                        ? const Center(
-                            child: Text('Aucune cotisation pour le moment.', style: TextStyle(color: kTextMuted)),
+                        ? Center(
+                            child: Text('Aucune cotisation pour le moment.', style: TextStyle(color: context.colors.textMuted)),
                           )
                         : RefreshIndicator(
                             onRefresh: () => _load(page: 0),
@@ -143,8 +143,8 @@ class _ContributionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isPaid = item.statut == 'PAYE';
     final isLate = item.statut == 'EN_RETARD';
-    final iconBg = isPaid ? kEmeraldSoft : (isLate ? kDangerSoft : kSaffronSoft);
-    final iconFg = isPaid ? kEmerald : (isLate ? kDanger : kSaffronText);
+    final iconBg = isPaid ? context.colors.successSoft : (isLate ? context.colors.dangerSoft : context.colors.saffronSoft);
+    final iconFg = isPaid ? context.colors.success : (isLate ? context.colors.danger : context.colors.saffronSoftText);
     final icon = isPaid
         ? Icons.check
         : isLate
@@ -163,11 +163,11 @@ class _ContributionRow extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
         subtitle: Text(
           '${isPaid ? formatDate(item.datePaiement ?? item.dateEcheance) : 'Échéance ${formatDate(item.dateEcheance)}'} · ${formatMad(item.montant)}',
-          style: const TextStyle(fontSize: 12, color: kTextMuted),
+          style: TextStyle(fontSize: 12, color: context.colors.textMuted),
         ),
         trailing: StatusChip(
           label: isPaid ? 'Payé' : (isLate ? 'Retard' : 'Attente'),
-          color: statusColor(item.statut),
+          color: statusColor(context, item.statut),
         ),
         onTap: isPaid ? () => context.push('/receipt/${item.id}') : null,
       ),

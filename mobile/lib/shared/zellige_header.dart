@@ -21,15 +21,9 @@ class ZelligeHeader extends StatelessWidget {
     return ClipRRect(
       borderRadius: borderRadius ?? BorderRadius.zero,
       child: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [kPrimaryDark, kPrimary, kPrimaryLight],
-          ),
-        ),
+        decoration: BoxDecoration(gradient: context.colors.heroGradient),
         child: CustomPaint(
-          painter: ZelligePatternPainter(),
+          painter: ZelligePatternPainter(color: context.colors.onMajorelle.withValues(alpha: 0.09)),
           child: SafeArea(
             bottom: false,
             child: Padding(
@@ -46,7 +40,7 @@ class ZelligeHeader extends StatelessWidget {
 /// Dessine un motif zellige marocain (étoiles à 8 branches et losanges) en filigrane.
 class ZelligePatternPainter extends CustomPainter {
   final Color color;
-  ZelligePatternPainter({this.color = const Color(0x18FFFFFF)});
+  ZelligePatternPainter({required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -86,7 +80,7 @@ class ZelligePatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant ZelligePatternPainter oldDelegate) => oldDelegate.color != color;
 }
 
 /// Anneau de score ou graphique circulaire (donuts).
@@ -99,7 +93,7 @@ class RingGaugePainter extends CustomPainter {
   RingGaugePainter({
     required this.progress,
     required this.activeColor,
-    this.trackColor = const Color(0xFFE2E8F0),
+    required this.trackColor,
     this.strokeWidth = 10,
   });
 
@@ -133,15 +127,17 @@ class RingGaugePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant RingGaugePainter oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.activeColor != activeColor;
+      oldDelegate.progress != progress ||
+      oldDelegate.activeColor != activeColor ||
+      oldDelegate.trackColor != trackColor;
 }
 
-/// Courbe de tendance avec dégradé bleu Majorelle.
+/// Courbe de tendance.
 class SparklinePainter extends CustomPainter {
   final List<double> values;
   final Color color;
 
-  SparklinePainter({required this.values, this.color = kPrimary});
+  SparklinePainter({required this.values, required this.color});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -192,5 +188,6 @@ class SparklinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant SparklinePainter oldDelegate) => oldDelegate.values != values;
+  bool shouldRepaint(covariant SparklinePainter oldDelegate) =>
+      oldDelegate.values != values || oldDelegate.color != color;
 }

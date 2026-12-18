@@ -38,7 +38,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -51,24 +50,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     width: 64,
                     height: 64,
                     decoration: BoxDecoration(
-                      color: kSaffron,
+                      color: context.colors.saffron,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: Text(
                       'D',
-                      style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        fontFamily: AppFonts.display,
+                        color: context.colors.onSaffron,
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Daret',
-                    style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800),
+                    style: context.text.headlineMedium!.copyWith(color: context.colors.onMajorelle),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Votre daret, claire et partagée',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 13),
+                    style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.88), fontSize: 13),
                   ),
                 ],
               ),
@@ -82,7 +86,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text('E-mail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                      Text('E-mail', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _email,
@@ -91,8 +95,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         validator: (v) => (v == null || !v.contains('@')) ? 'E-mail invalide' : null,
                       ),
                       const SizedBox(height: 16),
-                      const Text('Mot de passe',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: kTextMuted)),
+                      Text('Mot de passe',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: _password,
@@ -103,7 +107,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             onPressed: () => setState(() => _hidden = !_hidden),
                             child: Text(
                               _hidden ? 'Afficher' : 'Masquer',
-                              style: const TextStyle(fontSize: 12, color: kPrimary, fontWeight: FontWeight.w600),
+                              style: TextStyle(fontSize: 12, color: context.colors.accentText, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ),
@@ -113,10 +117,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       FilledButton(
                         onPressed: _loading ? null : _submit,
                         child: _loading
-                            ? const SizedBox(
+                            ? SizedBox(
                                 height: 20,
                                 width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                child: CircularProgressIndicator(strokeWidth: 2, color: context.colors.onMajorelle),
                               )
                             : const Text('Se connecter'),
                       ),
@@ -124,12 +128,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text('Pas encore de compte ? ', style: TextStyle(fontSize: 13, color: kTextMuted)),
+                          Text('Pas encore de compte ? ', style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
                           GestureDetector(
                             onTap: () => context.go('/register'),
-                            child: const Text(
+                            child: Text(
                               'Créer un compte',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: kPrimary),
+                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.accentText),
                             ),
                           ),
                         ],

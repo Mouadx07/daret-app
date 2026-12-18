@@ -86,8 +86,8 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                 Container(
                   width: 84,
                   height: 84,
-                  decoration: const BoxDecoration(color: kEmeraldSoft, shape: BoxShape.circle),
-                  child: const Icon(Icons.check_rounded, color: kEmerald, size: 48),
+                  decoration: BoxDecoration(color: context.colors.successSoft, shape: BoxShape.circle),
+                  child: Icon(Icons.check_rounded, color: context.colors.success, size: 48),
                 ),
                 const SizedBox(height: 18),
                 const Text(
@@ -97,7 +97,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                 const SizedBox(height: 6),
                 Text(
                   '${formatMad(widget.args.montant)} · ${widget.args.daretNom}',
-                  style: const TextStyle(fontSize: 13, color: kTextMuted),
+                  style: TextStyle(fontSize: 13, color: context.colors.textMuted),
                 ),
               ],
             ),
@@ -125,13 +125,13 @@ class _PayScreenState extends ConsumerState<PayScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: kDangerSoft,
+                  color: context.colors.dangerSoft,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.notifications_active_outlined, color: kDanger, size: 20),
+                    Icon(Icons.notifications_active_outlined, color: context.colors.danger, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -139,12 +139,12 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                         children: [
                           Text(
                             lateDays > 0 ? 'Cotisation en retard de $lateDays jours' : 'Cotisation en retard',
-                            style: const TextStyle(color: kDanger, fontWeight: FontWeight.w700, fontSize: 13),
+                            style: TextStyle(color: context.colors.danger, fontWeight: FontWeight.w700, fontSize: 13),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Échéance dépassée le ${formatDate(a.dateEcheance)}.',
-                            style: const TextStyle(color: kDanger, fontSize: 12),
+                            style: TextStyle(color: context.colors.danger, fontSize: 12),
                           ),
                         ],
                       ),
@@ -159,7 +159,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   children: [
-                    const Text('Montant à verser', style: TextStyle(fontSize: 13, color: kTextMuted)),
+                    Text('Montant à verser', style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
                     const SizedBox(height: 8),
                     Text(
                       formatMad(a.montant),
@@ -168,12 +168,12 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                     const SizedBox(height: 8),
                     StatusChip(
                       label: isLate ? 'En retard' : 'Paiement simulé',
-                      color: isLate ? kDanger : kSaffron,
+                      color: isLate ? context.colors.danger : context.colors.saffron,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '${a.daretNom} · échéance ${formatDate(a.dateEcheance)}',
-                      style: const TextStyle(fontSize: 12, color: kTextMuted),
+                      style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                     ),
                   ],
                 ),
@@ -189,7 +189,7 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                     children: [
                       Row(
                         children: [
-                          const Text('Score de fiabilité', style: TextStyle(fontSize: 13, color: kTextMuted)),
+                          Text('Score de fiabilité', style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
                           const Spacer(),
                           Text(
                             '${a.currentScore.toStringAsFixed(0)} → ${projectedScore.toStringAsFixed(0)}',
@@ -198,9 +198,9 @@ class _PayScreenState extends ConsumerState<PayScreen> {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      const Text(
+                      Text(
                         "Un malus de 5 points s'applique après 3 jours de retard. Aucun frais n'est facturé.",
-                        style: TextStyle(fontSize: 12, color: kTextMuted),
+                        style: TextStyle(fontSize: 12, color: context.colors.textMuted),
                       ),
                     ],
                   ),

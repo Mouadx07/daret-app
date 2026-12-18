@@ -55,11 +55,11 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                   children: [
                     IconButton(
                       onPressed: () => context.pop(),
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      icon: Icon(Icons.arrow_back, color: context.colors.onMajorelle),
                     ),
-                    const Text(
+                    Text(
                       'Administration',
-                      style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: context.colors.onMajorelle, fontSize: 22, fontWeight: FontWeight.w800),
                     ),
                   ],
                 ),
@@ -82,7 +82,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                       ],
                     ),
                   ),
-                  loading: () => const Center(child: CircularProgressIndicator(color: Colors.white)),
+                  loading: () => Center(child: CircularProgressIndicator(color: context.colors.onMajorelle)),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
               ],
@@ -100,9 +100,9 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                 const SizedBox(height: 14),
                 if (_tab == 0) ...[
                   TextField(
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Rechercher un utilisateur',
-                      prefixIcon: Icon(Icons.search, color: kTextMuted),
+                      prefixIcon: Icon(Icons.search, color: context.colors.textMuted),
                     ),
                     onChanged: (v) => setState(() => _userQuery = v.trim().toLowerCase()),
                   ),
@@ -130,8 +130,8 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                         InitialsAvatar(
                                           name: u.nom,
                                           radius: 18,
-                                          backgroundColor: u.statut == 'ACTIF' ? kEmeraldSoft : kDangerSoft,
-                                          textColor: u.statut == 'ACTIF' ? kEmerald : kDanger,
+                                          backgroundColor: u.statut == 'ACTIF' ? context.colors.successSoft : context.colors.dangerSoft,
+                                          textColor: u.statut == 'ACTIF' ? context.colors.success : context.colors.danger,
                                         ),
                                         const SizedBox(width: 12),
                                         Expanded(
@@ -139,13 +139,13 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Text(u.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                              Text(u.email, style: const TextStyle(fontSize: 12, color: kTextMuted)),
+                                              Text(u.email, style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                                             ],
                                           ),
                                         ),
                                         StatusChip(
                                           label: u.statut == 'ACTIF' ? 'Actif' : 'Suspendu',
-                                          color: statusColor(u.statut),
+                                          color: statusColor(context, u.statut),
                                         ),
                                       ],
                                     ),
@@ -182,7 +182,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                             child: ListTile(
                               title: Text(d.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
                               subtitle: Text('${d.membresInscrits}/${d.nombreMembres} membres · ${formatMad(d.montant)}'),
-                              trailing: StatusChip(label: daretStatutLabel(d.statut), color: statusColor(d.statut)),
+                              trailing: StatusChip(label: daretStatutLabel(d.statut), color: statusColor(context, d.statut)),
                               onTap: () => context.push('/darets/${d.id}'),
                             ),
                           ),
@@ -199,10 +199,10 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                           data: (rPage) => Column(
                             children: [
                               if (rPage.items.isEmpty)
-                                const Card(
+                                Card(
                                   child: Padding(
-                                    padding: EdgeInsets.all(16),
-                                    child: Text('Aucun litige signalé.', style: TextStyle(color: kTextMuted)),
+                                    padding: const EdgeInsets.all(16),
+                                    child: Text('Aucun litige signalé.', style: TextStyle(color: context.colors.textMuted)),
                                   ),
                                 )
                               else
@@ -221,13 +221,13 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                               ),
                                               StatusChip(
                                                 label: rep.resolu ? 'Classé' : 'Litige ouvert',
-                                                color: rep.resolu ? kEmerald : kDanger,
+                                                color: rep.resolu ? context.colors.success : context.colors.danger,
                                               ),
                                             ],
                                           ),
                                           const SizedBox(height: 4),
                                           Text('Signalé par ${rep.auteurNom} : ${rep.motif}',
-                                              style: const TextStyle(fontSize: 12, color: kTextMuted)),
+                                              style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
                                           if (!rep.resolu) ...[
                                             const SizedBox(height: 10),
                                             FilledButton(
@@ -278,7 +278,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Darets actives', style: TextStyle(fontSize: 13, color: kTextMuted)),
+                                Text('Darets actives', style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
                                 const SizedBox(height: 12),
                                 SizedBox(
                                   height: 70,
@@ -291,7 +291,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
                                         (s.daretsEnCours * 0.8).clamp(1, 100).toDouble(),
                                         s.daretsEnCours.toDouble().clamp(1, 100),
                                       ],
-                                      color: kPrimary,
+                                      color: context.colors.accentText,
                                     ),
                                   ),
                                 ),
@@ -320,9 +320,9 @@ class _HeaderMetric extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.8), fontSize: 11)),
+          Text(label, style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.8), fontSize: 11)),
           const SizedBox(height: 2),
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+          Text(value, style: TextStyle(color: context.colors.onMajorelle, fontSize: 22, fontWeight: FontWeight.w800)),
         ],
       );
 }
@@ -337,7 +337,7 @@ class _StatRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            Expanded(child: Text(label, style: const TextStyle(color: kTextMuted))),
+            Expanded(child: Text(label, style: TextStyle(color: context.colors.textMuted))),
             Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
         ),
