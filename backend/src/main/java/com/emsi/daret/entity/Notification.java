@@ -17,6 +17,11 @@ public class Notification {
     @JoinColumn(name = "user_id")
     private User user;
 
+    /** Daret concernée (null pour une notification générale). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "daret_id")
+    private Daret daret;
+
     @Column(nullable = false, length = 500)
     private String message;
 

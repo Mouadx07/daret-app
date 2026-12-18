@@ -25,6 +25,9 @@ app:
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  demo:
+    # Mot de passe commun des comptes du jeu de démonstration (profil « demo »)
+    password: ${DEMO_PASSWORD:}
 
 springdoc:
   swagger-ui:

@@ -50,7 +50,7 @@ public class ReminderService {
             for (Contribution c : due) {
                 notificationService.send(c.getMembership().getUser(), NotificationType.RAPPEL_ECHEANCE,
                         "Rappel : votre cotisation de " + c.getMontant() + " MAD pour « "
-                                + c.getCycle().getDaret().getNom() + " » est due " + quand + ".");
+                                + c.getCycle().getDaret().getNom() + " » est due " + quand + ".", c.getCycle().getDaret());
                 sent++;
             }
         }

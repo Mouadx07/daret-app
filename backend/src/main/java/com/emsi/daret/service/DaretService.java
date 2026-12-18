@@ -55,7 +55,7 @@ public class DaretService {
                 .build());
         membershipRepository.save(Membership.builder()
                 .user(user).daret(d).dateAdhesion(LocalDate.now()).statut(MemberStatus.ACTIF).build());
-        return toResponse(d);
+        return toResponse(d, user);
     }
 
     @Transactional(readOnly = true)
@@ -84,12 +84,12 @@ public class DaretService {
             return cb.and(p.toArray(new Predicate[0]));
         };
         Page<Daret> result = daretRepository.findAll(spec, Pagination.of(page, size, Sort.by("id").descending()));
-        return PageResponse.from(result.map(this::toResponse));
+        return PageResponse.from(result.map(d -> toResponse(d, user)));
     }
 
     @Transactional(readOnly = true)
     public PageResponse<DaretResponse> listAll(Pageable pageable) {
-        return PageResponse.from(daretRepository.findAll(pageable).map(this::toResponse));
+        return PageResponse.from(daretRepository.findAll(pageable).map(d -> toResponse(d, null)));
     }
 
     @Transactional(readOnly = true)
@@ -97,7 +97,7 @@ public class DaretService {
         User user = userLookup.byEmail(email);
         Daret d = find(id);
         requireAccess(user, d);
-        return toResponse(d);
+        return toResponse(d, user);
     }
 
     @Transactional
@@ -116,7 +116,7 @@ public class DaretService {
         d.setPeriodicite(req.periodicite());
         d.setNombreMembres(req.nombreMembres());
         d.setDateDebut(req.dateDebut());
-        return toResponse(daretRepository.save(d));
+        return toResponse(daretRepository.save(d), user);
     }
 
     @Transactional
@@ -151,7 +151,7 @@ public class DaretService {
         m.setOrdrePassage(null);
         m = membershipRepository.save(m);
         notificationService.send(d.getOrganisateur(), NotificationType.INVITATION,
-                user.getNom() + " souhaite rejoindre « " + d.getNom() + " ».");
+                user.getNom() + " souhaite rejoindre « " + d.getNom() + " ».", d);
         return toMember(m);
     }
 
@@ -187,7 +187,7 @@ public class DaretService {
         m = membershipRepository.save(m);
         if (statut == MemberStatus.ACTIF) {
             notificationService.send(m.getUser(), NotificationType.INVITATION,
-                    "Votre adhésion à « " + d.getNom() + " » a été acceptée.");
+                    "Votre adhésion à « " + d.getNom() + " » a été acceptée.", d);
         }
         return toMember(m);
     }
@@ -312,7 +312,7 @@ public class DaretService {
 
         for (Membership m : ordered) {
             notificationService.send(m.getUser(), NotificationType.ORDRE_FIXE,
-                    "L'ordre de passage de « " + d.getNom() + " » est fixé : vous êtes en position " + m.getOrdrePassage() + ".");
+                    "L'ordre de passage de « " + d.getNom() + " » est fixé : vous êtes en position " + m.getOrdrePassage() + ".", d);
         }
         return new DrawResponse(seed, d.getDateTirage(), ordered.stream().map(this::toMember).toList());
     }
@@ -381,11 +381,20 @@ public class DaretService {
         return code;
     }
 
-    private DaretResponse toResponse(Daret d) {
+    /** viewer : utilisateur qui consulte, pour sa position (null pour la vue administrateur). */
+    DaretResponse toResponse(Daret d, User viewer) {
         long inscrits = membershipRepository.countByDaret_IdAndStatutIn(d.getId(), List.of(MemberStatus.ACTIF, MemberStatus.EN_ATTENTE));
+        Integer tourActuel = d.getStatut() == DaretStatus.EN_COURS
+                ? cycleRepository.findFirstByDaret_IdAndStatut(d.getId(), CycleStatus.EN_COURS).map(Cycle::getNumero).orElse(null)
+                : null;
+        Integer maPosition = viewer == null ? null
+                : membershipRepository.findByUser_IdAndDaret_Id(viewer.getId(), d.getId())
+                        .filter(m -> m.getStatut() != MemberStatus.QUITTE)
+                        .map(Membership::getOrdrePassage).orElse(null);
         return new DaretResponse(d.getId(), d.getNom(), d.getMontant(), d.getPeriodicite(), d.getDateDebut(),
                 d.getNombreMembres(), inscrits, d.getCodeInvitation(), d.getStatut(),
-                d.getOrganisateur().getId(), d.getOrganisateur().getNom(), d.getGraineTirage(), d.getDateTirage());
+                d.getOrganisateur().getId(), d.getOrganisateur().getNom(), d.getGraineTirage(), d.getDateTirage(),
+                tourActuel, maPosition);
     }
 
     private MemberResponse toMember(Membership m) {

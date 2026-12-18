@@ -59,7 +59,7 @@ public class PaymentService {
         User beneficiary = cycle.getBeneficiaire().getUser();
         if (!beneficiary.getId().equals(user.getId())) {
             notificationService.send(beneficiary, NotificationType.PAIEMENT_RECU,
-                    user.getNom() + " a payé sa cotisation du tour " + cycle.getNumero() + " de « " + d.getNom() + " ».");
+                    user.getNom() + " a payé sa cotisation du tour " + cycle.getNumero() + " de « " + d.getNom() + " ».", d);
         }
         scoreService.recompute(user);
         if (allPaid(cycleId)) {
@@ -132,7 +132,7 @@ public class PaymentService {
             cycleRepository.save(n);
             notificationService.send(n.getBeneficiaire().getUser(), NotificationType.VOTRE_TOUR,
                     "C'est bientôt votre tour dans « " + d.getNom() + " » : la cagnotte de " + n.getCagnotte()
-                            + " MAD vous sera versée au tour " + n.getNumero() + ".");
+                            + " MAD vous sera versée au tour " + n.getNumero() + ".", d);
         } else {
             d.setStatut(DaretStatus.TERMINEE);
             daretRepository.save(d);

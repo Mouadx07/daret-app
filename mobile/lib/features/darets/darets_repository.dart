@@ -104,6 +104,15 @@ class DaretsRepository {
   Future<List<CycleItem>> cycles(int id) async =>
       _list(await _dio.get('/darets/$id/cycles'), CycleItem.fromJson);
 
+  /// Tour en cours d'une daret (null si aucun), par exemple depuis le daretId d'une notification.
+  Future<CycleItem?> currentCycle(int daretId) async {
+    final all = await cycles(daretId);
+    for (final c in all) {
+      if (c.statut == 'EN_COURS') return c;
+    }
+    return null;
+  }
+
   Future<ContributionItem> pay(int cycleId) async =>
       ContributionItem.fromJson((await _dio.post('/cycles/$cycleId/contributions')).data as Json);
 

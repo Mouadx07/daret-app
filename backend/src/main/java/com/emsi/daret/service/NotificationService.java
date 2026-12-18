@@ -2,6 +2,7 @@ package com.emsi.daret.service;
 
 import com.emsi.daret.dto.NotificationResponse;
 import com.emsi.daret.dto.PageResponse;
+import com.emsi.daret.entity.Daret;
 import com.emsi.daret.entity.Notification;
 import com.emsi.daret.entity.User;
 import com.emsi.daret.enums.NotificationType;
@@ -23,8 +24,14 @@ public class NotificationService {
 
     @Transactional
     public void send(User user, NotificationType type, String message) {
+        send(user, type, message, null);
+    }
+
+    /** Notification liée à une daret : l'application peut ouvrir directement son détail. */
+    @Transactional
+    public void send(User user, NotificationType type, String message, Daret daret) {
         String text = message.length() > 500 ? message.substring(0, 500) : message;
-        notificationRepository.save(Notification.builder().user(user).type(type).message(text).build());
+        notificationRepository.save(Notification.builder().user(user).type(type).message(text).daret(daret).build());
     }
 
     @Transactional(readOnly = true)
@@ -48,6 +55,7 @@ public class NotificationService {
     }
 
     private NotificationResponse toResponse(Notification n) {
-        return new NotificationResponse(n.getId(), n.getMessage(), n.getType(), n.isLue(), n.getDateEnvoi());
+        return new NotificationResponse(n.getId(), n.getMessage(), n.getType(), n.isLue(), n.getDateEnvoi(),
+                n.getDaret() != null ? n.getDaret().getId() : null);
     }
 }
