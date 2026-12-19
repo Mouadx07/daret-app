@@ -49,6 +49,41 @@ class ErrorView extends StatelessWidget {
       );
 }
 
+/// État vide : icône dans un cercle doux, titre et légende, dans une carte.
+class EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? message;
+  final Widget? action;
+  const EmptyState({super.key, required this.icon, required this.title, this.message, this.action});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 22, 18, 22),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20)),
+      child: Column(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(color: c.primarySoft, shape: BoxShape.circle),
+            child: Icon(icon, color: c.accentText, size: 22),
+          ),
+          const SizedBox(height: 12),
+          Text(title, textAlign: TextAlign.center, style: context.text.titleMedium),
+          if (message != null) ...[
+            const SizedBox(height: 4),
+            Text(message!, textAlign: TextAlign.center, style: context.text.bodySmall),
+          ],
+          if (action != null) ...[const SizedBox(height: 10), action!],
+        ],
+      ),
+    );
+  }
+}
+
 class AsyncView<T> extends StatelessWidget {
   final AsyncValue<T> value;
   final Widget Function(T data) data;
@@ -293,7 +328,8 @@ Future<void> showYourTurnDialog(
               const SizedBox(height: 8),
               Text(
                 '$paidCount sur $membersCount ont déjà versé leur part',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: c.onMajorelle.withValues(alpha: 0.78)),
+                style: TextStyle(
+                    fontSize: 12.5, fontWeight: FontWeight.w500, color: c.onMajorelle.withValues(alpha: 0.78)),
               ),
               const SizedBox(height: 22),
               OnMajorelleButton(

@@ -315,7 +315,10 @@ class _DueChip extends StatelessWidget {
 /// Ligne de daret : mini-cadran, nom, montant et position, tour et statut.
 class DaretRow extends StatelessWidget {
   final Daret daret;
-  const DaretRow({super.key, required this.daret});
+
+  /// Par défaut : ouvre le détail de la daret.
+  final VoidCallback? onTap;
+  const DaretRow({super.key, required this.daret, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -331,7 +334,7 @@ class DaretRow extends StatelessWidget {
 
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      onTap: () => context.push('/darets/${d.id}'),
+      onTap: onTap ?? () => context.push('/darets/${d.id}'),
       child: Row(
         children: [
           open

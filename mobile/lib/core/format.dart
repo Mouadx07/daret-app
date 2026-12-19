@@ -35,6 +35,9 @@ const _mois = [
 /// "15 janv."
 String formatDayMonth(DateTime d) => '${d.day}\u00A0${_moisCourts[d.month - 1]}';
 
+/// "janv." (axe du graphique mensuel)
+String formatMonthShort(DateTime d) => _moisCourts[d.month - 1];
+
 /// "15 avril 2027"
 String formatLongDate(DateTime d) => '${d.day} ${_mois[d.month - 1]} ${d.year}';
 

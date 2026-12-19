@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/amount_text.dart';
+import '../../shared/app_card.dart';
+import '../../shared/buttons.dart';
+import '../../shared/screen_header.dart';
 import '../../shared/status.dart';
 import '../../shared/widgets.dart';
-import '../../shared/zellige_header.dart';
 import '../darets/darets_repository.dart';
 import '../darets/models.dart';
+import '../home/home_screen.dart';
 
 final _adminStatsProvider = FutureProvider.autoDispose<AdminStats>((ref) => ref.watch(repoProvider).adminStats());
-final _adminUsersProvider = FutureProvider.autoDispose<PageData<AdminUser>>((ref) => ref.watch(repoProvider).adminUsers());
-final _adminDaretsProvider = FutureProvider.autoDispose<PageData<Daret>>((ref) => ref.watch(repoProvider).adminDarets());
+final _adminUsersProvider =
+    FutureProvider.autoDispose<PageData<AdminUser>>((ref) => ref.watch(repoProvider).adminUsers());
+final _adminDaretsProvider =
+    FutureProvider.autoDispose<PageData<Daret>>((ref) => ref.watch(repoProvider).adminDarets());
 final _adminReportsProvider =
     FutureProvider.autoDispose<PageData<SignalementItem>>((ref) => ref.watch(repoProvider).adminReports());
 
-/// Écrans 12 & 19 : Espace administrateur (F-31 à F-33).
+/// Espace administrateur : statistiques, comptes, darets et litiges (F-31 à F-33).
 class AdminScreen extends ConsumerStatefulWidget {
   const AdminScreen({super.key});
 
@@ -25,7 +30,7 @@ class AdminScreen extends ConsumerStatefulWidget {
 }
 
 class _AdminScreenState extends ConsumerState<AdminScreen> {
-  int _tab = 0; // 0: Comptes, 1: Darets, 2: Litiges
+  int _tab = 0; // 0 : comptes, 1 : darets, 2 : litiges
   String _userQuery = '';
 
   void _reload() {
@@ -38,306 +43,296 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   @override
   Widget build(BuildContext context) {
     final stats = ref.watch(_adminStatsProvider);
-    final users = ref.watch(_adminUsersProvider);
-    final darets = ref.watch(_adminDaretsProvider);
-    final reports = ref.watch(_adminReportsProvider);
+    final openReports = ref.watch(_adminReportsProvider).valueOrNull?.items.where((r) => !r.resolu).length ?? 0;
+    final top = MediaQuery.paddingOf(context).top + 16;
 
     return Scaffold(
-      body: ListView(
-        padding: EdgeInsets.zero,
+      body: RefreshIndicator(
+        onRefresh: () async {
+          _reload();
+          await ref.read(_adminStatsProvider.future);
+        },
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, top, 16, 24),
+          children: [
+            const ScreenHeader(title: 'Administration', subtitle: 'Vue d’ensemble de la plateforme'),
+            const SizedBox(height: 16),
+            stats.when(
+              data: (s) => _StatsGrid(stats: s),
+              loading: () => const Column(
+                children: [
+                  Row(children: [
+                    Expanded(child: SkeletonBox(height: 92, radius: 18)),
+                    SizedBox(width: 10),
+                    Expanded(child: SkeletonBox(height: 92, radius: 18)),
+                  ]),
+                  SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(child: SkeletonBox(height: 92, radius: 18)),
+                    SizedBox(width: 10),
+                    Expanded(child: SkeletonBox(height: 92, radius: 18)),
+                  ]),
+                ],
+              ),
+              error: (e, _) => ErrorView(message: 'Statistiques indisponibles.', onRetry: _reload),
+            ),
+            const SizedBox(height: 26),
+            SegmentedToggle(
+              labels: ['Comptes', 'Darets', openReports > 0 ? 'Litiges ($openReports)' : 'Litiges'],
+              index: _tab,
+              onChanged: (i) => setState(() => _tab = i),
+            ),
+            const SizedBox(height: 14),
+            switch (_tab) {
+              0 => _usersTab(),
+              1 => _daretsTab(),
+              _ => _reportsTab(),
+            },
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _usersTab() {
+    final users = ref.watch(_adminUsersProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          decoration: const InputDecoration(
+            hintText: 'Rechercher un nom ou un e-mail',
+            prefixIcon: Icon(Icons.search_rounded, size: 20),
+          ),
+          onChanged: (v) => setState(() => _userQuery = v.trim().toLowerCase()),
+        ),
+        const SizedBox(height: 12),
+        AsyncView<PageData<AdminUser>>(
+          value: users,
+          onRetry: _reload,
+          loading: const _ListSkeleton(),
+          data: (page) {
+            final filtered = page.items
+                .where((u) =>
+                    _userQuery.isEmpty ||
+                    u.nom.toLowerCase().contains(_userQuery) ||
+                    u.email.toLowerCase().contains(_userQuery))
+                .toList();
+            if (filtered.isEmpty) {
+              return const EmptyState(icon: Icons.person_search_outlined, title: 'Aucun compte trouvé');
+            }
+            return Column(
+              children: [
+                for (final (i, u) in filtered.indexed) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  _UserRow(
+                    user: u,
+                    onToggle: () async {
+                      final next = u.statut == 'ACTIF' ? 'SUSPENDU' : 'ACTIF';
+                      final ok = await runAction(
+                        context,
+                        () => ref.read(repoProvider).setAdminUserStatus(u.id, next),
+                        success: next == 'SUSPENDU' ? 'Compte suspendu' : 'Compte réactivé',
+                      );
+                      if (ok) _reload();
+                    },
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _daretsTab() => AsyncView<PageData<Daret>>(
+        value: ref.watch(_adminDaretsProvider),
+        onRetry: _reload,
+        loading: const _ListSkeleton(),
+        data: (page) => page.items.isEmpty
+            ? const EmptyState(icon: Icons.groups_outlined, title: 'Aucune daret')
+            : Column(
+                children: [
+                  for (final (i, d) in page.items.indexed) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    DaretRow(daret: d),
+                  ],
+                ],
+              ),
+      );
+
+  Widget _reportsTab() => AsyncView<PageData<SignalementItem>>(
+        value: ref.watch(_adminReportsProvider),
+        onRetry: _reload,
+        loading: const _ListSkeleton(),
+        data: (page) => page.items.isEmpty
+            ? const EmptyState(
+                icon: Icons.verified_outlined,
+                title: 'Aucun litige',
+                message: 'Les signalements des membres apparaîtront ici.',
+              )
+            : Column(
+                children: [
+                  for (final (i, r) in page.items.indexed) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    _ReportCard(
+                      report: r,
+                      onResolve: () async {
+                        final ok = await runAction(
+                          context,
+                          () => ref.read(repoProvider).resolveReport(r.id),
+                          success: 'Litige classé',
+                        );
+                        if (ok) _reload();
+                      },
+                    ),
+                  ],
+                ],
+              ),
+      );
+}
+
+class _StatsGrid extends StatelessWidget {
+  final AdminStats stats;
+  const _StatsGrid({required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = stats;
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: StatTile.number(
+                label: 'Utilisateurs',
+                value: s.utilisateurs,
+                caption: '${s.utilisateursSuspendus} suspendu${s.utilisateursSuspendus > 1 ? 's' : ''}',
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: StatTile.number(
+                  label: 'Darets en cours', value: s.daretsEnCours, caption: 'sur ${s.darets} au total'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        StatTile(
+          label: 'Volume des cotisations',
+          value: AmountText(s.volumeCotisationsSimulees, size: 24),
+          caption: 'paiements simulés, sans argent réel',
+        ),
+      ],
+    );
+  }
+}
+
+class _UserRow extends StatelessWidget {
+  final AdminUser user;
+  final VoidCallback onToggle;
+  const _UserRow({required this.user, required this.onToggle});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final suspended = user.statut != 'ACTIF';
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+      child: Row(
         children: [
-          ZelligeHeader(
-            padding: const EdgeInsets.fromLTRB(12, 12, 20, 24),
-            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+          InitialsAvatar(
+            name: user.nom,
+            radius: 19,
+            backgroundColor: suspended ? c.dangerSoft : c.primarySoft,
+            textColor: suspended ? c.danger : c.primarySoftText,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => context.pop(),
-                      icon: Icon(Icons.arrow_back, color: context.colors.onMajorelle),
-                    ),
-                    Text(
-                      'Administration',
-                      style: TextStyle(color: context.colors.onMajorelle, fontSize: 22, fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                stats.when(
-                  data: (s) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Row(
-                      children: [
-                        Expanded(child: _HeaderMetric('Utilisateurs', '${s.utilisateurs}')),
-                        Expanded(child: _HeaderMetric('Darets actives', '${s.daretsEnCours}')),
-                        Expanded(
-                          child: _HeaderMetric(
-                            'Volume simulé',
-                            s.volumeCotisationsSimulees >= 1000
-                                ? '${(s.volumeCotisationsSimulees / 1000).toStringAsFixed(0)} k'
-                                : s.volumeCotisationsSimulees.toStringAsFixed(0),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  loading: () => Center(child: CircularProgressIndicator(color: context.colors.onMajorelle)),
-                  error: (_, __) => const SizedBox.shrink(),
+                Text(user.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall),
+                const SizedBox(height: 2),
+                Text(
+                  '${user.email} · score ${user.score.toStringAsFixed(0)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodySmall,
                 ),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                SegmentedToggle(
-                  labels: const ['Comptes', 'Darets', 'Litiges'],
-                  index: _tab,
-                  onChanged: (i) => setState(() => _tab = i),
-                ),
-                const SizedBox(height: 14),
-                if (_tab == 0) ...[
-                  TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Rechercher un utilisateur',
-                      prefixIcon: Icon(Icons.search, color: context.colors.textMuted),
-                    ),
-                    onChanged: (v) => setState(() => _userQuery = v.trim().toLowerCase()),
-                  ),
-                  const SizedBox(height: 12),
-                  AsyncView<PageData<AdminUser>>(
-                    value: users,
-                    onRetry: _reload,
-                    data: (page) {
-                      final filtered = page.items
-                          .where((u) =>
-                              _userQuery.isEmpty ||
-                              u.nom.toLowerCase().contains(_userQuery) ||
-                              u.email.toLowerCase().contains(_userQuery))
-                          .toList();
-                      return Column(
-                        children: [
-                          for (final u in filtered)
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        InitialsAvatar(
-                                          name: u.nom,
-                                          radius: 18,
-                                          backgroundColor: u.statut == 'ACTIF' ? context.colors.successSoft : context.colors.dangerSoft,
-                                          textColor: u.statut == 'ACTIF' ? context.colors.success : context.colors.danger,
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(u.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
-                                              Text(u.email, style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
-                                            ],
-                                          ),
-                                        ),
-                                        StatusPill.membre(u.statut),
-                                      ],
-                                    ),
-                                    if (u.role != 'ADMIN') ...[
-                                      const SizedBox(height: 10),
-                                      OutlinedButton(
-                                        onPressed: () async {
-                                          final next = u.statut == 'ACTIF' ? 'SUSPENDU' : 'ACTIF';
-                                          final ok = await runAction(
-                                            context,
-                                            () => ref.read(repoProvider).setAdminUserStatus(u.id, next),
-                                          );
-                                          if (ok) _reload();
-                                        },
-                                        child: Text(u.statut == 'ACTIF' ? 'Suspendre le compte' : 'Réactiver le compte'),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ] else if (_tab == 1)
-                  AsyncView<PageData<Daret>>(
-                    value: darets,
-                    onRetry: _reload,
-                    data: (page) => Column(
-                      children: [
-                        for (final d in page.items)
-                          Card(
-                            child: ListTile(
-                              title: Text(d.nom, style: const TextStyle(fontWeight: FontWeight.w700)),
-                              subtitle: Text('${d.membresInscrits}/${d.nombreMembres} membres · ${formatMad(d.montant)}'),
-                              trailing: StatusPill.daret(d.statut),
-                              onTap: () => context.push('/darets/${d.id}'),
-                            ),
-                          ),
-                      ],
-                    ),
-                  )
-                else
-                  AsyncView<AdminStats>(
-                    value: stats,
-                    onRetry: _reload,
-                    data: (s) => Column(
-                      children: [
-                        reports.when(
-                          data: (rPage) => Column(
-                            children: [
-                              if (rPage.items.isEmpty)
-                                Card(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Text('Aucun litige signalé.', style: TextStyle(color: context.colors.textMuted)),
-                                  ),
-                                )
-                              else
-                                for (final rep in rPage.items)
-                                  Card(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(14),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: Text(rep.daretNom,
-                                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                                              ),
-                                              StatusPill(
-                                                label: rep.resolu ? 'Classé' : 'Litige ouvert',
-                                                tone: rep.resolu ? PillTone.success : PillTone.danger,
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text('Signalé par ${rep.auteurNom} : ${rep.motif}',
-                                              style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
-                                          if (!rep.resolu) ...[
-                                            const SizedBox(height: 10),
-                                            FilledButton(
-                                              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(38)),
-                                              onPressed: () async {
-                                                final ok = await runAction(
-                                                  context,
-                                                  () => ref.read(repoProvider).resolveReport(rep.id),
-                                                  success: 'Litige classé',
-                                                );
-                                                if (ok) _reload();
-                                              },
-                                              child: const Text('Classer'),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                              const SizedBox(height: 8),
-                            ],
-                          ),
-                          loading: () => const SizedBox.shrink(),
-                          error: (_, __) => const SizedBox.shrink(),
-                        ),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('Statistiques globales',
-                                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                                const SizedBox(height: 10),
-                                _StatRow('Total utilisateurs', '${s.utilisateurs}'),
-                                _StatRow('Utilisateurs suspendus', '${s.utilisateursSuspendus}'),
-                                _StatRow('Total darets', '${s.darets}'),
-                                _StatRow('Darets en cours', '${s.daretsEnCours}'),
-                                _StatRow('Volume cotisations', formatMad(s.volumeCotisationsSimulees)),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Darets actives', style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
-                                const SizedBox(height: 12),
-                                SizedBox(
-                                  height: 70,
-                                  width: double.infinity,
-                                  child: CustomPaint(
-                                    painter: SparklinePainter(
-                                      values: [
-                                        1,
-                                        (s.daretsEnCours * 0.6).clamp(1, 100).toDouble(),
-                                        (s.daretsEnCours * 0.8).clamp(1, 100).toDouble(),
-                                        s.daretsEnCours.toDouble().clamp(1, 100),
-                                      ],
-                                      color: context.colors.accentText,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          if (user.role == 'ADMIN')
+            const Padding(
+              padding: EdgeInsets.only(right: 6),
+              child: StatusPill(label: 'Admin', tone: PillTone.primary),
+            )
+          else if (suspended)
+            LinkButton(label: 'Réactiver', onPressed: onToggle)
+          else
+            LinkButton.danger(label: 'Suspendre', fontSize: 13, onPressed: onToggle),
         ],
       ),
     );
   }
 }
 
-class _HeaderMetric extends StatelessWidget {
-  final String label;
-  final String value;
-  const _HeaderMetric(this.label, this.value);
+class _ReportCard extends StatelessWidget {
+  final SignalementItem report;
+  final VoidCallback onResolve;
+  const _ReportCard({required this.report, required this.onResolve});
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    final r = report;
+    return AppCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.8), fontSize: 11)),
-          const SizedBox(height: 2),
-          Text(value, style: TextStyle(color: context.colors.onMajorelle, fontSize: 22, fontWeight: FontWeight.w800)),
+          Row(
+            children: [
+              ToneIcon(r.resolu ? Icons.check_rounded : Icons.flag_outlined,
+                  tone: r.resolu ? PillTone.success : PillTone.danger),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(r.daretNom, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleMedium),
+                    const SizedBox(height: 2),
+                    Text('${r.auteurNom} · ${formatDayMonth(r.dateCreation)}', style: context.text.bodySmall),
+                  ],
+                ),
+              ),
+              StatusPill(label: r.resolu ? 'Classé' : 'Ouvert', tone: r.resolu ? PillTone.success : PillTone.danger),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(r.motif, style: context.text.bodyMedium),
+          if (!r.resolu) ...[
+            const SizedBox(height: 14),
+            CompactButton(label: 'Classer le litige', icon: Icons.check_rounded, onPressed: onResolve),
+          ],
         ],
-      );
+      ),
+    );
+  }
 }
 
-class _StatRow extends StatelessWidget {
-  final String label;
-  final String value;
-  const _StatRow(this.label, this.value);
+class _ListSkeleton extends StatelessWidget {
+  const _ListSkeleton();
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            Expanded(child: Text(label, style: TextStyle(color: context.colors.textMuted))),
-            Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
-          ],
-        ),
+  Widget build(BuildContext context) => const Column(
+        children: [
+          SkeletonBox(height: 68, radius: 20),
+          SizedBox(height: 8),
+          SkeletonBox(height: 68, radius: 20),
+          SizedBox(height: 8),
+          SkeletonBox(height: 68, radius: 20),
+        ],
       );
 }

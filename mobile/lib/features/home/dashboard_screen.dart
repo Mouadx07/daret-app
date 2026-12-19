@@ -1,233 +1,170 @@
+import 'dart:math' as math;
+
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/amount_text.dart';
+import '../../shared/app_card.dart';
+import '../../shared/buttons.dart';
+import '../../shared/score_ring.dart';
+import '../../shared/screen_header.dart';
+import '../../shared/section_header.dart';
 import '../../shared/status.dart';
 import '../../shared/widgets.dart';
-import '../../shared/zellige_header.dart';
 import '../darets/darets_repository.dart';
 import '../darets/models.dart';
 
-/// Écran 9 : Tableau de bord avec anneau de score, courbe et répartition (F-28, F-29, F-30).
+/// Cotisations payées, pour le graphique mensuel.
+final _paidContributionsProvider = FutureProvider.autoDispose<List<ContributionItem>>(
+  (ref) async => (await ref.watch(repoProvider).myContributions(statut: 'PAYE', size: 100)).items,
+);
+
+/// Total payé par mois sur les `months` derniers mois (le mois en cours en dernier).
+List<({DateTime month, double total})> monthlyTotals(List<ContributionItem> paid, {int months = 6, DateTime? now}) {
+  final n = now ?? DateTime.now();
+  final buckets = [for (var i = months - 1; i >= 0; i--) DateTime(n.year, n.month - i)];
+  return [
+    for (final m in buckets)
+      (
+        month: m,
+        total: paid.where((c) {
+          final d = c.datePaiement ?? c.dateEcheance;
+          return d.year == m.year && d.month == m.month;
+        }).fold(0.0, (sum, c) => sum + c.montant),
+      ),
+  ];
+}
+
+/// Tableau de bord : score de fiabilité, totaux et cotisations par mois (F-28 à F-30).
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dash = ref.watch(dashboardProvider);
-    final contribs = ref.watch(contributionsProvider);
+    final paid = ref.watch(_paidContributionsProvider);
+    final top = MediaQuery.paddingOf(context).top + 16;
+
+    void reload() {
+      ref.invalidate(dashboardProvider);
+      ref.invalidate(_paidContributionsProvider);
+    }
 
     return Scaffold(
-      body: SafeArea(
-        child: AsyncView<Dashboard>(
-          value: dash,
-          onRetry: () {
-            ref.invalidate(dashboardProvider);
-            ref.invalidate(contributionsProvider);
-          },
-          data: (d) => RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(dashboardProvider);
-              ref.invalidate(contributionsProvider);
-              await ref.read(dashboardProvider.future);
-            },
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-              children: [
-                const Text(
-                  'Tableau de bord',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          reload();
+          await ref.read(dashboardProvider.future);
+        },
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, top, 16, 24),
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(left: 4),
+              child: PageTitle(title: 'Tableau de bord', caption: 'Votre activité'),
+            ),
+            const SizedBox(height: 18),
+            AsyncView<Dashboard>(
+              value: dash,
+              onRetry: reload,
+              loading: const Column(
+                children: [
+                  SkeletonBox(height: 132, radius: 20),
+                  SizedBox(height: 10),
+                  SkeletonBox(height: 180, radius: 18),
+                ],
+              ),
+              data: (d) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ScoreCard(score: d.score),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatTile(
+                          label: 'Total cotisé',
+                          value: AmountText(d.totalCotise, size: 22),
+                          caption: 'depuis le début',
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: StatTile.number(
+                          label: 'Darets actives',
+                          value: d.daretsActives,
+                          caption: 'en cours',
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatTile.number(
+                          label: 'En attente',
+                          value: d.cotisationsEnAttente,
+                          caption: d.cotisationsEnAttente > 1 ? 'cotisations à payer' : 'cotisation à payer',
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: StatTile(
+                          label: 'Prochaine échéance',
+                          value: Text(
+                            d.prochaineEcheance == null ? 'À jour' : formatDayMonth(d.prochaineEcheance!.dateEcheance),
+                            style: context.text.headlineSmall!.copyWith(fontSize: 22),
+                          ),
+                          caption: d.prochaineEcheance?.daretNom ?? 'rien à payer',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SectionHeader(
+              title: 'Cotisations par mois',
+              padding: EdgeInsets.fromLTRB(4, 26, 4, 10),
+            ),
+            AppCard(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+              child: paid.when(
+                data: (items) => _MonthlyChart(data: monthlyTotals(items)),
+                loading: () => const SkeletonBox(height: 190, radius: 14),
+                error: (_, __) => SizedBox(
+                  height: 120,
+                  child: Center(child: Text('Graphique indisponible pour le moment.', style: context.text.bodySmall)),
                 ),
-                const SizedBox(height: 14),
-                // Anneau de score de fiabilité
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 82,
-                          height: 82,
-                          child: CustomPaint(
-                            painter: RingGaugePainter(
-                              progress: d.score / 100,
-                              trackColor: context.colors.track,
-                              activeColor: d.score >= 80
-                                  ? context.colors.progress
-                                  : d.score >= 50
-                                      ? context.colors.saffron
-                                      : context.colors.danger,
-                              strokeWidth: 9,
-                            ),
-                            child: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    d.score.toStringAsFixed(0),
-                                    style: TextStyle(
-                                        fontSize: 22, fontWeight: FontWeight.w800, color: context.colors.accentText),
-                                  ),
-                                  Text('/ 100', style: TextStyle(fontSize: 10, color: context.colors.textMuted)),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 18),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Score de fiabilité',
-                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: context.colors.textPrimary)),
-                              const SizedBox(height: 4),
-                              Text(
-                                d.score >= 80
-                                    ? 'Aucun retard de plus de 3 jours'
-                                    : 'Des retards ont impacté votre score',
-                                style: TextStyle(fontSize: 12, color: context.colors.textMuted),
-                              ),
-                              const SizedBox(height: 8),
-                              StatusPill(
-                                label: d.score >= 80
-                                    ? 'Très fiable'
-                                    : d.score >= 50
-                                        ? 'Moyen'
-                                        : 'À surveiller',
-                                tone: d.score >= 80
-                                    ? PillTone.success
-                                    : d.score >= 50
-                                        ? PillTone.saffron
-                                        : PillTone.danger,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+              ),
+            ),
+            const SizedBox(height: 26),
+            Row(
+              children: [
+                Expanded(
+                  child: ActionTile(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'Historique',
+                    subtitle: 'Mes cotisations',
+                    inverse: true,
+                    onTap: () => context.push('/contributions'),
                   ),
                 ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Total cotisé', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
-                              const SizedBox(height: 6),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  formatMad(d.totalCotise),
-                                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text('${d.daretsActives} darets actives',
-                                  style: TextStyle(fontSize: 11, color: context.colors.textMuted)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Prochain tour', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
-                              const SizedBox(height: 6),
-                              Text(
-                                d.prochaineEcheance?.daretNom ?? 'À jour',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.colors.textPrimary),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                d.prochaineEcheance != null
-                                    ? formatDate(d.prochaineEcheance!.dateEcheance)
-                                    : '${d.cotisationsEnAttente} en attente',
-                                style: TextStyle(fontSize: 11, color: context.colors.textMuted),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                _ContributionsCurveCard(contribs: contribs),
-                const SizedBox(height: 6),
-                _OnTimeDonutCard(contribs: contribs),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () => context.push('/contributions'),
-                  icon: const Icon(Icons.receipt_long_outlined),
-                  label: const Text('Historique des cotisations'),
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () => context.push('/receipt/verify'),
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: const Text('Vérifier un reçu'),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ActionTile(
+                    icon: Icons.qr_code_scanner_rounded,
+                    title: 'Vérifier',
+                    subtitle: 'Un reçu',
+                    onTap: () => context.push('/receipt/verify'),
+                  ),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ContributionsCurveCard extends StatelessWidget {
-  final AsyncValue<PageData<ContributionItem>> contribs;
-  const _ContributionsCurveCard({required this.contribs});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Cotisations par tour (MAD)', style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
-            const SizedBox(height: 12),
-            contribs.when(
-              data: (page) {
-                final items = page.items.take(8).toList().reversed.toList();
-                if (items.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    child: Text('Aucune cotisation enregistrée.', style: TextStyle(color: context.colors.textMuted)),
-                  );
-                }
-                return SizedBox(
-                  height: 76,
-                  width: double.infinity,
-                  child: CustomPaint(
-                    painter: SparklinePainter(
-                      values: items.map((e) => e.montant).toList(),
-                      color: context.colors.accentText,
-                    ),
-                  ),
-                );
-              },
-              loading: () => const SizedBox(height: 76, child: Center(child: CircularProgressIndicator())),
-              error: (_, __) => Text('Impossible de charger.', style: TextStyle(color: context.colors.textMuted)),
             ),
           ],
         ),
@@ -236,62 +173,129 @@ class _ContributionsCurveCard extends StatelessWidget {
   }
 }
 
-class _OnTimeDonutCard extends StatelessWidget {
-  final AsyncValue<PageData<ContributionItem>> contribs;
-  const _OnTimeDonutCard({required this.contribs});
+class _ScoreCard extends StatelessWidget {
+  final double score;
+  const _ScoreCard({required this.score});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: contribs.when(
-          data: (page) {
-            final total = page.items.length;
-            final paid = page.items.where((c) => c.statut == 'PAYE').length;
-            final late = page.items.where((c) => c.statut == 'EN_RETARD').length;
-            final paidPct = total == 0 ? 100 : ((paid / total) * 100).round();
-            final latePct = total == 0 ? 0 : ((late / total) * 100).round();
-            return Row(
+    final level = scoreLevel(score);
+    return AppCard(
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          ScoreRing(score: score),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: 58,
-                  height: 58,
-                  child: CustomPaint(
-                    painter: RingGaugePainter(
-                      progress: total == 0 ? 1.0 : paid / total,
-                      activeColor: context.colors.success,
-                      trackColor: context.colors.saffron,
-                      strokeWidth: 9,
+                Text('Score de fiabilité', style: context.text.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  score >= 80
+                      ? 'Aucun retard de plus de 3 jours ne pèse sur votre score.'
+                      : 'Chaque retard de plus de 3 jours retire 5 points.',
+                  style: context.text.bodySmall,
+                ),
+                const SizedBox(height: 10),
+                StatusPill(label: level.label, tone: level.tone),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Barres des montants payés par mois. Le mois en cours est en `progress` plein,
+/// les précédents en version atténuée.
+class _MonthlyChart extends StatelessWidget {
+  final List<({DateTime month, double total})> data;
+  const _MonthlyChart({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final total = data.fold(0.0, (s, e) => s + e.total);
+    final maxValue = data.map((e) => e.total).fold(0.0, math.max);
+    final maxY = maxValue <= 0 ? 100.0 : maxValue * 1.2;
+    final axis = TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: c.textMuted);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: Text('Payé sur 6 mois', style: context.text.bodySmall)),
+            AmountText(total, size: 17),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Semantics(
+          label: data.map((e) => '${formatMonthShort(e.month)} ${formatMad(e.total)}').join(', '),
+          excludeSemantics: true,
+          child: SizedBox(
+            height: 170,
+            child: BarChart(
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 450),
+              BarChartData(
+                maxY: maxY,
+                alignment: BarChartAlignment.spaceAround,
+                borderData: FlBorderData(show: false),
+                gridData: FlGridData(
+                  drawVerticalLine: false,
+                  horizontalInterval: maxY / 4,
+                  getDrawingHorizontalLine: (_) => FlLine(color: c.divider, strokeWidth: 1),
+                ),
+                titlesData: FlTitlesData(
+                  leftTitles: const AxisTitles(),
+                  rightTitles: const AxisTitles(),
+                  topTitles: const AxisTitles(),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 26,
+                      getTitlesWidget: (value, meta) {
+                        final i = value.toInt();
+                        if (i < 0 || i >= data.length) return const SizedBox.shrink();
+                        return SideTitleWidget(meta: meta, child: Text(formatMonthShort(data[i].month), style: axis));
+                      },
                     ),
                   ),
                 ),
-                const SizedBox(width: 18),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text('$paidPct % ', style: TextStyle(fontWeight: FontWeight.w800, color: context.colors.success)),
-                        Text('payé à temps', style: TextStyle(fontSize: 13, color: context.colors.textPrimary)),
-                      ],
+                barTouchData: BarTouchData(
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipColor: (_) => c.inverse,
+                    tooltipBorderRadius: BorderRadius.circular(10),
+                    getTooltipItem: (group, _, rod, __) => BarTooltipItem(
+                      formatMad(rod.toY),
+                      TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.w700, color: c.onInverse, fontFamily: AppFonts.body),
                     ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Text('$latePct % ', style: TextStyle(fontWeight: FontWeight.w800, color: context.colors.saffronSoftText)),
-                        Text('en retard', style: TextStyle(fontSize: 13, color: context.colors.textPrimary)),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
-              ],
-            );
-          },
-          loading: () => const SizedBox(height: 58, child: Center(child: CircularProgressIndicator())),
-          error: (_, __) => const SizedBox.shrink(),
+                barGroups: [
+                  for (final (i, e) in data.indexed)
+                    BarChartGroupData(
+                      x: i,
+                      barRods: [
+                        BarChartRodData(
+                          toY: e.total,
+                          width: 22,
+                          color: i == data.length - 1 ? c.progress : c.progress.withValues(alpha: 0.45),
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

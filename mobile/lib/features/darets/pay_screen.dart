@@ -10,7 +10,8 @@ import '../../core/theme.dart';
 import '../../shared/amount_text.dart';
 import '../../shared/app_card.dart';
 import '../../shared/buttons.dart';
-import '../../shared/icon_circle_button.dart';
+import '../../shared/pinned_layout.dart';
+import '../../shared/screen_header.dart';
 import '../../shared/slide_to_confirm.dart';
 import '../../shared/ticket_card.dart';
 import '../../shared/widgets.dart';
@@ -109,58 +110,6 @@ class _PayScreenState extends ConsumerState<PayScreen> {
   }
 }
 
-/// Ligne d'en-tête : bouton retour et titre.
-class _TopBar extends StatelessWidget {
-  final String title;
-  final VoidCallback onBack;
-  const _TopBar({required this.title, required this.onBack});
-
-  @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          IconCircleButton(icon: Icons.chevron_left_rounded, iconSize: 24, tooltip: 'Retour', onPressed: onBack),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.titleLarge!.copyWith(fontSize: 21, letterSpacing: -0.21),
-              ),
-            ),
-          ),
-        ],
-      );
-}
-
-/// Contenu défilant en haut, action fixée en bas de l'écran.
-class _PinnedBottomLayout extends StatelessWidget {
-  final List<Widget> items;
-  final Widget bottom;
-  const _PinnedBottomLayout({required this.items, required this.bottom});
-
-  @override
-  Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(16, pad.top + 16, 16, 16),
-            children: items,
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, math.max(pad.bottom, 16) + 12),
-          child: bottom,
-        ),
-      ],
-    );
-  }
-}
-
 class _ConfirmView extends StatelessWidget {
   final PayArgs args;
   final CycleItem? cycle;
@@ -187,9 +136,9 @@ class _ConfirmView extends StatelessWidget {
     final score = a.currentScore.round();
     final projected = (a.currentScore - (lateDays > 3 ? 5 : 0)).clamp(0, 100).round();
 
-    return _PinnedBottomLayout(
+    return PinnedBottomLayout(
       items: [
-        _TopBar(title: 'Confirmer le paiement', onBack: () => context.pop()),
+        ScreenHeader(title: 'Confirmer le paiement', onBack: () => context.pop()),
         if (isLate) ...[
           const SizedBox(height: 18),
           AppCard.info(
@@ -365,7 +314,7 @@ class _SuccessView extends StatelessWidget {
     final c = context.colors;
     final a = args;
     final details = [if (cycle != null) 'Tour ${cycle!.numero}', a.daretNom].join(' · ');
-    return _PinnedBottomLayout(
+    return PinnedBottomLayout(
       items: [
         const SizedBox(height: 80),
         const Center(child: AnimatedCheck()),

@@ -321,3 +321,39 @@ class LinkButton extends StatelessWidget {
     );
   }
 }
+
+/// Petit bouton en pilule (40 de haut) pour les actions dans une carte
+/// (accepter une demande, classer un litige). Majorelle, ou `inverse`.
+class CompactButton extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool inverse;
+
+  const CompactButton({super.key, required this.label, required this.onPressed, this.icon, this.inverse = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final fg = inverse ? c.onInverse : c.onMajorelle;
+    return _Pressable(
+      color: inverse ? c.inverse : c.majorelle,
+      radius: BorderRadius.circular(999),
+      onTap: onPressed,
+      semanticLabel: label,
+      child: SizedBox(
+        height: 40,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(icon == null ? 18 : 14, 0, 18, 0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 6)],
+              Text(label, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: fg)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

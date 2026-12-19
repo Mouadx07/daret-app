@@ -3,17 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../shared/amount_text.dart';
 import '../../shared/buttons.dart';
-import '../../shared/icon_circle_button.dart';
+import '../../shared/qr_box.dart';
+import '../../shared/screen_header.dart';
 import '../../shared/status.dart';
 import '../../shared/ticket_card.dart';
 import '../../shared/widgets.dart';
@@ -105,7 +104,7 @@ class ReceiptScreen extends ConsumerWidget {
               child: ListView(
                 padding: EdgeInsets.fromLTRB(16, pad.top + 16, 16, 16),
                 children: [
-                  _TopBar(onBack: () => context.canPop() ? context.pop() : context.go('/')),
+                  const ScreenHeader(title: 'Reçu de cotisation'),
                   const SizedBox(height: 26),
                   _AmountBlock(receipt: r),
                   const SizedBox(height: 24),
@@ -153,28 +152,6 @@ class ReceiptScreen extends ConsumerWidget {
   }
 }
 
-class _TopBar extends StatelessWidget {
-  final VoidCallback onBack;
-  const _TopBar({required this.onBack});
-
-  @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          IconCircleButton(icon: Icons.chevron_left_rounded, iconSize: 24, tooltip: 'Retour', onPressed: onBack),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                'Reçu de cotisation',
-                style: context.text.titleLarge!.copyWith(fontSize: 21, letterSpacing: -0.21),
-              ),
-            ),
-          ),
-        ],
-      );
-}
-
 class _AmountBlock extends StatelessWidget {
   final Receipt receipt;
   const _AmountBlock({required this.receipt});
@@ -210,16 +187,7 @@ class _QrBlock extends StatelessWidget {
     final c = context.colors;
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          // Fond blanc conservé en sombre : nécessaire à la lecture du QR.
-          decoration: BoxDecoration(
-            color: c.onMajorelle,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: c.border),
-          ),
-          child: QrImageView(data: code, size: 164, padding: EdgeInsets.zero),
-        ),
+        QrBox(data: code),
         const SizedBox(height: 14),
         SelectableText(
           code,

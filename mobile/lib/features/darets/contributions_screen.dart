@@ -5,12 +5,17 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_error.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/amount_text.dart';
+import '../../shared/app_card.dart';
+import '../../shared/form_fields.dart';
+import '../../shared/icon_circle_button.dart';
+import '../../shared/screen_header.dart';
 import '../../shared/status.dart';
 import '../../shared/widgets.dart';
 import 'darets_repository.dart';
 import 'models.dart';
 
-/// Écran 16 : Historique des cotisations avec filtres et pagination (F-23, F-24).
+/// Historique des cotisations avec filtres et pagination (F-23, F-24).
 class ContributionsScreen extends ConsumerStatefulWidget {
   const ContributionsScreen({super.key});
 
@@ -27,7 +32,7 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
   int _filterIdx = 0;
 
   static const _codes = [null, 'PAYE', 'EN_ATTENTE', 'EN_RETARD'];
-  static const _labels = ['Tous', 'Payé', 'Attente', 'Retard'];
+  static const _labels = ['Toutes', 'Payées', 'À payer', 'En retard'];
 
   @override
   void initState() {
@@ -58,116 +63,126 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top + 16;
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes cotisations')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (var i = 0; i < _labels.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: InkWell(
-                        onTap: () {
-                          setState(() => _filterIdx = i);
-                          _load(page: 0);
-                        },
-                        borderRadius: BorderRadius.circular(20),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                          decoration: BoxDecoration(
-                            color: _filterIdx == i ? context.colors.majorelle : context.colors.surface,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: _filterIdx == i ? context.colors.majorelle : context.colors.border),
-                          ),
-                          child: Text(
-                            _labels[i],
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: _filterIdx == i ? context.colors.onMajorelle : context.colors.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+      body: RefreshIndicator(
+        onRefresh: () => _load(page: 0),
+        child: ListView(
+          padding: EdgeInsets.only(top: top, bottom: 24),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ScreenHeader(
+                title: 'Mes cotisations',
+                actions: [
+                  IconCircleButton(
+                    icon: Icons.qr_code_scanner_rounded,
+                    tooltip: 'Vérifier un reçu',
+                    onPressed: () => context.push('/receipt/verify'),
+                  ),
                 ],
               ),
             ),
-          ),
-          Expanded(
-            child: _loading
-                ? ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    children: const [
-                      SkeletonBox(height: 78),
-                      SizedBox(height: 10),
-                      SkeletonBox(height: 78),
-                    ],
-                  )
-                : _error != null
-                    ? ErrorView(message: _error!, onRetry: () => _load(page: _page))
-                    : _items.isEmpty
-                        ? Center(
-                            child: Text('Aucune cotisation pour le moment.', style: TextStyle(color: context.colors.textMuted)),
-                          )
-                        : RefreshIndicator(
-                            onRefresh: () => _load(page: 0),
-                            child: ListView(
-                              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            const SizedBox(height: 16),
+            FilterPillBar(
+              labels: _labels,
+              selected: _filterIdx,
+              onSelected: (i) {
+                setState(() => _filterIdx = i);
+                _load(page: 0);
+              },
+            ),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _loading
+                  ? const Column(
+                      children: [
+                        SkeletonBox(height: 68, radius: 20),
+                        SizedBox(height: 8),
+                        SkeletonBox(height: 68, radius: 20),
+                        SizedBox(height: 8),
+                        SkeletonBox(height: 68, radius: 20),
+                      ],
+                    )
+                  : _error != null
+                      ? ErrorView(message: _error!, onRetry: () => _load(page: _page))
+                      : _items.isEmpty
+                          ? EmptyState(
+                              icon: Icons.receipt_long_outlined,
+                              title: 'Aucune cotisation',
+                              message: _filterIdx == 0
+                                  ? 'Vos versements apparaîtront ici avec leur reçu.'
+                                  : 'Aucune cotisation dans cette catégorie.',
+                            )
+                          : Column(
                               children: [
-                                for (final c in _items) _ContributionRow(item: c),
-                                PaginationBar(
-                                  page: _page,
-                                  totalPages: _totalPages,
-                                  onPage: (p) => _load(page: p),
-                                ),
+                                for (final (i, c) in _items.indexed) ...[
+                                  if (i > 0) const SizedBox(height: 8),
+                                  ContributionRow(item: c),
+                                ],
+                                PaginationBar(page: _page, totalPages: _totalPages, onPage: (p) => _load(page: p)),
                               ],
                             ),
-                          ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _ContributionRow extends StatelessWidget {
+/// Ligne de cotisation : icône de statut, daret et tour, date ou reçu, montant.
+/// Une cotisation payée ouvre son reçu.
+class ContributionRow extends StatelessWidget {
   final ContributionItem item;
-  const _ContributionRow({required this.item});
+  const ContributionRow({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
-    final isPaid = item.statut == 'PAYE';
-    final isLate = item.statut == 'EN_RETARD';
-    final iconBg = isPaid ? context.colors.successSoft : (isLate ? context.colors.dangerSoft : context.colors.saffronSoft);
-    final iconFg = isPaid ? context.colors.success : (isLate ? context.colors.danger : context.colors.saffronSoftText);
-    final icon = isPaid
-        ? Icons.check
-        : isLate
-            ? Icons.notifications_active_outlined
-            : Icons.calendar_today_outlined;
+    final paid = item.statut == 'PAYE';
+    final late = item.statut == 'EN_RETARD';
+    final (icon, tone) = paid
+        ? (Icons.check_rounded, PillTone.success)
+        : late
+            ? (Icons.priority_high_rounded, PillTone.danger)
+            : (Icons.event_outlined, PillTone.saffron);
+    final detail = paid
+        ? 'Payé le ${formatDayMonth(item.datePaiement ?? item.dateEcheance)}${item.codeRecu != null ? ' · ${item.codeRecu}' : ''}'
+        : 'Échéance ${formatDayMonth(item.dateEcheance)}';
 
-    return Card(
-      child: ListTile(
-        leading: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(10)),
-          child: Icon(icon, color: iconFg, size: 18),
-        ),
-        title: Text('${item.daretNom} · tour ${item.cycleNumero}',
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-        subtitle: Text(
-          '${isPaid ? formatDate(item.datePaiement ?? item.dateEcheance) : 'Échéance ${formatDate(item.dateEcheance)}'} · ${formatMad(item.montant)}',
-          style: TextStyle(fontSize: 12, color: context.colors.textMuted),
-        ),
-        trailing: StatusPill.paiement(item.statut),
-        onTap: isPaid ? () => context.push('/receipt/${item.id}') : null,
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 16, 12),
+      onTap: paid ? () => context.push('/receipt/${item.id}') : null,
+      child: Row(
+        children: [
+          ToneIcon(icon, tone: tone),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${item.daretNom} · tour ${item.cycleNumero}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.titleSmall,
+                ),
+                const SizedBox(height: 2),
+                Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              AmountText(item.montant, size: 15),
+              const SizedBox(height: 3),
+              StatusPill.paiement(item.statut),
+            ],
+          ),
+        ],
       ),
     );
   }

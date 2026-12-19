@@ -88,3 +88,22 @@ class StatusPill extends StatelessWidget {
     );
   }
 }
+
+/// Icône dans un cercle doux, colorée selon un ton (lignes de liste, notifications).
+class ToneIcon extends StatelessWidget {
+  final IconData icon;
+  final PillTone tone;
+  final double size;
+  const ToneIcon(this.icon, {super.key, this.tone = PillTone.primary, this.size = 40});
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = toneColors(context.colors, tone);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+      child: Icon(icon, size: size * 0.5, color: fg),
+    );
+  }
+}

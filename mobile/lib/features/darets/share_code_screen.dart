@@ -4,12 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
+import '../../shared/app_card.dart';
+import '../../shared/buttons.dart';
+import '../../shared/mini_dial.dart';
+import '../../shared/qr_box.dart';
+import '../../shared/screen_header.dart';
 import '../../shared/widgets.dart';
-import '../../shared/zellige_header.dart';
+import '../../shared/zellige_motif.dart';
 import 'darets_repository.dart';
+import 'join_daret_screen.dart';
 import 'models.dart';
 
-/// Écran 3b : Partage du code d'invitation juste après la création.
+/// Partage du code d'invitation : grand code, QR, copie de l'invitation.
 class ShareCodeScreen extends ConsumerWidget {
   final int daretId;
   const ShareCodeScreen({super.key, required this.daretId});
@@ -17,126 +23,130 @@ class ShareCodeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(daretProvider(daretId));
+    final top = MediaQuery.paddingOf(context).top + 16;
     return Scaffold(
       body: AsyncView<Daret>(
         value: async,
         onRetry: () => ref.invalidate(daretProvider(daretId)),
-        data: (d) => ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            ZelligeHeader(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => context.go('/'),
-                        icon: Icon(Icons.close, color: context.colors.onMajorelle),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: context.colors.onMajorelle.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(20),
+        loading: Padding(
+          padding: EdgeInsets.fromLTRB(16, top, 16, 0),
+          child: const Column(
+            children: [
+              ScreenHeader(title: 'Inviter des membres'),
+              SizedBox(height: 16),
+              SkeletonBox(height: 240, radius: 28),
+              SizedBox(height: 12),
+              SkeletonBox(height: 150, radius: 20),
+            ],
+          ),
+        ),
+        data: (d) {
+          final c = context.colors;
+          final soft = c.onMajorelle.withValues(alpha: 0.82);
+          final free = d.nombreMembres - d.membresInscrits;
+          return ListView(
+            padding: EdgeInsets.fromLTRB(16, top, 16, 24),
+            children: [
+              ScreenHeader(title: 'Inviter des membres', subtitle: d.nom),
+              const SizedBox(height: 16),
+              HeroCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    MicroLabel("Code d'invitation", color: c.onMajorelle.withValues(alpha: 0.72)),
+                    const SizedBox(height: 10),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: SelectableText(
+                        formatInviteCode(d.codeInvitation),
+                        semanticsLabel: d.codeInvitation.split('').join(' '),
+                        style: TextStyle(
+                          fontFamily: AppFonts.display,
+                          fontFeatures: AppFonts.tabular,
+                          fontSize: 46,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 3,
+                          height: 1.05,
+                          color: c.onMajorelle,
                         ),
-                        child: Text('Daret créée',
-                            style: TextStyle(color: context.colors.onMajorelle, fontSize: 12, fontWeight: FontWeight.w600)),
                       ),
-                      const Spacer(),
-                      const SizedBox(width: 48),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    d.nom,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: context.colors.onMajorelle, fontSize: 26, fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Invitez ${d.nombreMembres - 1} personnes à la rejoindre',
-                    style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.85), fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                      child: Column(
-                        children: [
-                          Text("Code d'invitation", style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
-                          const SizedBox(height: 10),
-                          SelectableText(
-                            d.codeInvitation,
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              color: context.colors.accentText,
-                              letterSpacing: 4,
-                            ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      d.statut == 'OUVERTE'
+                          ? "Valable jusqu'au démarrage · ${free > 0 ? '$free place${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''}' : 'complet'}"
+                          : 'La daret a démarré : le code ne sert plus',
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: soft),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OnMajorelleButton(
+                            label: "Copier l'invitation",
+                            onPressed: () {
+                              final msg = 'Rejoins ma daret « ${d.nom} » sur Daret avec le code : ${d.codeInvitation}';
+                              Clipboard.setData(ClipboardData(text: msg));
+                              showSnack(context, 'Invitation copiée dans le presse-papiers');
+                            },
                           ),
-                          const SizedBox(height: 6),
+                        ),
+                        const SizedBox(width: 10),
+                        OnMajorelleIconButton(
+                          icon: Icons.content_copy_rounded,
+                          tooltip: 'Copier le code seul',
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: d.codeInvitation));
+                            showSnack(context, 'Code copié : ${d.codeInvitation}');
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              AppCard(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    QrBox(data: d.codeInvitation, size: 112),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Ou faites scanner', style: context.text.titleMedium),
+                          const SizedBox(height: 4),
                           Text(
-                            "Valable jusqu'au démarrage",
-                            style: TextStyle(fontSize: 12, color: context.colors.textMuted),
+                            '« Rejoindre une daret », puis l’icône de scan en haut de l’écran.',
+                            style: context.text.bodySmall,
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: () {
-                      final msg = 'Rejoins ma daret "${d.nom}" sur Daret avec le code : ${d.codeInvitation}';
-                      Clipboard.setData(ClipboardData(text: msg));
-                      showSnack(context, 'Invitation copiée dans le presse-papiers');
-                    },
-                    icon: const Icon(Icons.share_outlined, size: 18),
-                    label: const Text('Partager le code'),
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton(
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: d.codeInvitation));
-                      showSnack(context, 'Code copié : ${d.codeInvitation}');
-                    },
-                    child: const Text('Copier le code'),
-                  ),
-                  const SizedBox(height: 14),
-                  Card(
-                    child: ListTile(
-                      title: const Text('Membres', style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text('${d.membresInscrits} sur ${d.nombreMembres} inscrits',
-                          style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
-                      trailing: InitialsAvatar(
-                        name: d.organisateurNom,
-                        radius: 16,
-                        backgroundColor: context.colors.saffronSoft,
-                        textColor: context.colors.saffronSoftText,
-                      ),
-                      onTap: () => context.pushReplacement('/darets/${d.id}'),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => context.pushReplacement('/darets/${d.id}'),
-                    child: Text('Voir le détail de la daret →',
-                        style: TextStyle(color: context.colors.accentText, fontWeight: FontWeight.w600)),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(height: 26),
+              MenuRow(
+                leading: MiniDial.open(total: d.nombreMembres, registered: d.membresInscrits),
+                title: '${d.membresInscrits} sur ${d.nombreMembres} inscrits',
+                subtitle: 'Acceptez les demandes depuis la daret',
+                onTap: () => context.pushReplacement('/darets/${d.id}'),
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: LinkButton(
+                  label: 'Voir le détail de la daret',
+                  fontSize: 14,
+                  onPressed: () => context.pushReplacement('/darets/${d.id}'),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

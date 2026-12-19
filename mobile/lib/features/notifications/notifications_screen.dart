@@ -1,28 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/app_card.dart';
+import '../../shared/buttons.dart';
+import '../../shared/icon_circle_button.dart';
+import '../../shared/screen_header.dart';
+import '../../shared/status.dart';
 import '../../shared/widgets.dart';
+import '../../shared/zellige_motif.dart';
 import '../darets/darets_repository.dart';
 import '../darets/models.dart';
 
-/// Écran 10 : Centre de notifications groupées par jour (F-25 à F-27).
+/// Groupe d'une notification selon sa date d'envoi.
+enum NotificationGroup { today, week, earlier }
+
+NotificationGroup notificationGroupOf(DateTime sent, {DateTime? now}) {
+  final days = -daysUntil(sent, now: now);
+  if (days <= 0) return NotificationGroup.today;
+  if (days < 7) return NotificationGroup.week;
+  return NotificationGroup.earlier;
+}
+
+const _groupLabels = {
+  NotificationGroup.today: "Aujourd'hui",
+  NotificationGroup.week: 'Cette semaine',
+  NotificationGroup.earlier: 'Plus tôt',
+};
+
+const _weekdays = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
+
+String _hour(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+/// Centre de notifications groupées par période (F-25 à F-27).
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
-
-  (IconData, Color, Color) _style(AppColors c, String type) => switch (type) {
-        'RAPPEL_ECHEANCE' => (Icons.calendar_today_outlined, c.saffronSoft, c.saffronSoftText),
-        'PAIEMENT_RECU' => (Icons.payments_outlined, c.successSoft, c.success),
-        'VOTRE_TOUR' => (Icons.account_balance_wallet_outlined, c.primarySoft, c.primarySoftText),
-        'ORDRE_FIXE' => (Icons.grid_view_rounded, c.primarySoft, c.primarySoftText),
-        _ => (Icons.person_outline, c.primarySoft, c.primarySoftText),
-      };
-
-  bool _isToday(DateTime d) {
-    final now = DateTime.now();
-    return d.year == now.year && d.month == now.month && d.day == now.day;
-  }
 
   Future<void> _markAllRead(BuildContext context, WidgetRef ref, List<AppNotification> items) async {
     final unread = items.where((n) => !n.lue).toList();
@@ -32,142 +46,214 @@ class NotificationsScreen extends ConsumerWidget {
       for (final n in unread) {
         await repo.markRead(n.id);
       }
-    }, success: 'Toutes les notifications marquées comme lues');
+    }, success: 'Toutes les notifications sont lues');
     ref.invalidate(notificationsProvider);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(notificationsProvider);
-    return Scaffold(
-      body: SafeArea(
-        child: AsyncView<List<AppNotification>>(
-          value: async,
-          onRetry: () => ref.invalidate(notificationsProvider),
-          data: (items) {
-            final today = items.where((n) => _isToday(n.dateEnvoi)).toList();
-            final earlier = items.where((n) => !_isToday(n.dateEnvoi)).toList();
+    final unread = async.valueOrNull?.where((n) => !n.lue).length ?? 0;
+    final top = MediaQuery.paddingOf(context).top + 16;
 
-            return RefreshIndicator(
-              onRefresh: () async {
-                ref.invalidate(notificationsProvider);
-                await ref.read(notificationsProvider.future);
-              },
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+    return Scaffold(
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(notificationsProvider);
+          await ref.read(notificationsProvider.future);
+        },
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, top, 16, 24),
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: PageTitle(
+                title: 'Notifications',
+                caption: unread > 0 ? '$unread non lue${unread > 1 ? 's' : ''}' : 'Tout est lu',
+                trailing: unread > 0
+                    ? LinkButton(label: 'Tout lire', onPressed: () => _markAllRead(context, ref, async.value!))
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 18),
+            AsyncView<List<AppNotification>>(
+              value: async,
+              onRetry: () => ref.invalidate(notificationsProvider),
+              loading: const Column(
                 children: [
-                  Row(
-                    children: [
-                      const Text(
-                        'Notifications',
-                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-                      ),
-                      const Spacer(),
-                      if (items.any((n) => !n.lue))
-                        GestureDetector(
-                          onTap: () => _markAllRead(context, ref, items),
-                          child: Text(
-                            'Tout lire',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.accentText),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  if (items.isEmpty)
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Text('Aucune notification.', style: TextStyle(color: context.colors.textMuted)),
-                      ),
-                    )
-                  else ...[
-                    if (today.isNotEmpty) ...[
-                      Text("Aujourd'hui",
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
-                      const SizedBox(height: 6),
-                      for (final n in today) _NotifCard(n: n, style: _style(context.colors, n.type), ref: ref),
-                      const SizedBox(height: 12),
-                    ],
-                    if (earlier.isNotEmpty) ...[
-                      Text('Plus tôt',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
-                      const SizedBox(height: 6),
-                      for (final n in earlier) _NotifCard(n: n, style: _style(context.colors, n.type), ref: ref),
-                    ],
-                  ],
+                  SkeletonBox(height: 72, radius: 20),
+                  SizedBox(height: 8),
+                  SkeletonBox(height: 72, radius: 20),
+                  SizedBox(height: 8),
+                  SkeletonBox(height: 72, radius: 20),
                 ],
               ),
-            );
-          },
+              data: (items) {
+                if (items.isEmpty) {
+                  return const EmptyState(
+                    icon: Icons.notifications_none_rounded,
+                    title: 'Aucune notification',
+                    message: 'Rappels, paiements reçus et tours à venir apparaîtront ici.',
+                  );
+                }
+                final sorted = [...items]..sort((a, b) => b.dateEnvoi.compareTo(a.dateEnvoi));
+                final groups = <NotificationGroup, List<AppNotification>>{};
+                for (final n in sorted) {
+                  groups.putIfAbsent(notificationGroupOf(n.dateEnvoi), () => []).add(n);
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final g in NotificationGroup.values)
+                      if (groups[g] != null) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+                          child: MicroLabel(_groupLabels[g]!),
+                        ),
+                        for (final n in groups[g]!) ...[
+                          _NotificationTile(notification: n, group: g),
+                          const SizedBox(height: 8),
+                        ],
+                        const SizedBox(height: 10),
+                      ],
+                    if (items.any((n) => !n.lue))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          'Glissez une notification vers la droite pour la marquer comme lue.',
+                          textAlign: TextAlign.center,
+                          style: context.text.bodySmall!.copyWith(color: context.colors.textFaint),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _NotifCard extends StatelessWidget {
-  final AppNotification n;
-  final (IconData, Color, Color) style;
-  final WidgetRef ref;
-  const _NotifCard({required this.n, required this.style, required this.ref});
+/// Notification : icône du type, message, heure, point safran si non lue.
+/// Toucher la marque comme lue et ouvre la daret liée ; glisser la marque comme lue.
+class _NotificationTile extends ConsumerWidget {
+  final AppNotification notification;
+  final NotificationGroup group;
+  const _NotificationTile({required this.notification, required this.group});
+
+  Future<void> _markRead(BuildContext context, WidgetRef ref) async {
+    if (notification.lue) return;
+    await runAction(context, () => ref.read(repoProvider).markRead(notification.id));
+    ref.invalidate(notificationsProvider);
+  }
+
+  String get _time {
+    final d = notification.dateEnvoi;
+    return switch (group) {
+      NotificationGroup.today => _hour(d),
+      NotificationGroup.week => '${_weekdays[d.weekday - 1]} ${_hour(d)}',
+      NotificationGroup.earlier => formatDayMonth(d),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final n = notification;
+
+    final tile = AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      onTap: () async {
+        await _markRead(context, ref);
+        if (n.daretId != null && context.mounted) context.push('/darets/${n.daretId}');
+      },
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _TypeIcon(type: n.type),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  n.message,
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.35,
+                    fontWeight: n.lue ? FontWeight.w500 : FontWeight.w700,
+                    color: n.lue ? c.textMuted : c.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(_time, style: context.text.bodySmall!.copyWith(fontFeatures: AppFonts.tabular)),
+              ],
+            ),
+          ),
+          if (!n.lue) ...[
+            const SizedBox(width: 8),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Semantics(label: 'Non lue', child: UnreadDot(borderColor: c.surface)),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    if (n.lue) return tile;
+    return Dismissible(
+      key: ValueKey('notif-${n.id}'),
+      direction: DismissDirection.startToEnd,
+      // La ligne reste en place : glisser ne fait que la marquer comme lue.
+      confirmDismiss: (_) async {
+        await _markRead(context, ref);
+        return false;
+      },
+      background: Container(
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.only(left: 20),
+        decoration: BoxDecoration(color: c.primarySoft, borderRadius: BorderRadius.circular(20)),
+        child: Row(
+          children: [
+            Icon(Icons.done_all_rounded, size: 20, color: c.primarySoftText),
+            const SizedBox(width: 8),
+            Text('Marquer comme lue',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.primarySoftText)),
+          ],
+        ),
+      ),
+      child: tile,
+    );
+  }
+}
+
+class _TypeIcon extends StatelessWidget {
+  final String type;
+  const _TypeIcon({required this.type});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: n.lue
-            ? null
-            : () async {
-                await runAction(context, () => ref.read(repoProvider).markRead(n.id));
-                ref.invalidate(notificationsProvider);
-              },
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(color: style.$2, borderRadius: BorderRadius.circular(10)),
-                child: Icon(style.$1, color: style.$3, size: 18),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      n.message,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: n.lue ? FontWeight.w500 : FontWeight.w700,
-                        color: context.colors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      formatDateTime(n.dateEnvoi),
-                      style: TextStyle(fontSize: 12, color: context.colors.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-              if (!n.lue) ...[
-                const SizedBox(width: 8),
-                Container(
-                  width: 8,
-                  height: 8,
-                  margin: const EdgeInsets.only(top: 6),
-                  decoration: BoxDecoration(color: context.colors.saffron, shape: BoxShape.circle),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
+    final c = context.colors;
+    if (type == 'VOTRE_TOUR') {
+      // L'étoile safran est l'icône « Votre tour ».
+      return Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: c.saffronSoft, shape: BoxShape.circle),
+        child: ZelligeStar(size: 24, holeColor: c.saffronSoft),
+      );
+    }
+    final (icon, tone) = switch (type) {
+      'RAPPEL_ECHEANCE' => (Icons.event_outlined, PillTone.saffron),
+      'PAIEMENT_RECU' => (Icons.payments_outlined, PillTone.success),
+      'ORDRE_FIXE' => (Icons.shuffle_rounded, PillTone.primary),
+      'INVITATION' => (Icons.person_add_alt_outlined, PillTone.primary),
+      _ => (Icons.notifications_none_rounded, PillTone.primary),
+    };
+    return ToneIcon(icon, tone: tone);
   }
 }
