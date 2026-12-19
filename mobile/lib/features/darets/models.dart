@@ -7,7 +7,6 @@ class PageData<T> {
   final int page;
   final int totalPages;
   PageData(this.items, this.page, this.totalPages);
-  bool get hasMore => page + 1 < totalPages;
 }
 
 class NextDue {

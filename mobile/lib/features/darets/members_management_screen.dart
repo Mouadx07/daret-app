@@ -47,6 +47,7 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
           await ref.read(membersProvider(widget.daretId).future);
         },
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, top, 16, 24),
           children: [
             ScreenHeader(

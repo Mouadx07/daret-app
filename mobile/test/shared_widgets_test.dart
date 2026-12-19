@@ -1,10 +1,14 @@
+import 'package:daret_mobile/core/format.dart';
 import 'package:daret_mobile/core/theme.dart';
+import 'package:daret_mobile/features/auth/splash_screen.dart';
+import 'package:daret_mobile/shared/amount_text.dart';
 import 'package:daret_mobile/shared/daret_dial.dart';
 import 'package:daret_mobile/shared/mini_dial.dart';
 import 'package:daret_mobile/shared/segment_bar.dart';
 import 'package:daret_mobile/shared/slide_to_confirm.dart';
 import 'package:daret_mobile/shared/status.dart';
 import 'package:daret_mobile/shared/ticket_card.dart';
+import 'package:daret_mobile/shared/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -183,6 +187,54 @@ void main() {
       expect(find.text('Famille Bennani'), findsOneWidget);
       expect(find.text('4 sur 10'), findsOneWidget);
       expect(find.text('Payé à temps'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  group('Comptage du montant', () {
+    testWidgets('part de zéro et finit sur le montant exact', (tester) async {
+      await tester.pumpWidget(_wrap(const AmountText(5000, animate: true)));
+      expect(find.text(formatMad(0)), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text(formatMad(5000)), findsOneWidget);
+    });
+
+    testWidgets('affiche directement le montant si les animations sont réduites', (tester) async {
+      await tester.pumpWidget(MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: _wrap(const AmountText(5000, animate: true)),
+      ));
+      await tester.pump();
+      expect(find.text(formatMad(5000)), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('le centre du cadran compte jusqu\'au tour en cours', (tester) async {
+      await tester.pumpWidget(_wrap(DaretDial(
+        members: [for (final n in _names) DialMember(name: n)],
+        currentRound: 4,
+        beneficiaryName: 'Hamza',
+        amount: 5000,
+      )));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('4/10', findRichText: true), findsOneWidget);
+      expect(find.text(formatMad(5000)), findsOneWidget);
+    });
+  });
+
+  testWidgets('ErrorView propose de réessayer', (tester) async {
+    var retries = 0;
+    await tester.pumpWidget(_wrap(ErrorView(message: 'Impossible de joindre le serveur', onRetry: () => retries++)));
+    expect(find.text('Chargement impossible'), findsOneWidget);
+    await tester.tap(find.text('Réessayer'));
+    expect(retries, 1);
+  });
+
+  testWidgets('l\'écran de démarrage affiche la marque en clair et en sombre', (tester) async {
+    for (final theme in [buildTheme(), buildDarkTheme()]) {
+      await tester.pumpWidget(MaterialApp(theme: theme, home: const SplashScreen()));
+      await tester.pumpAndSettle();
+      expect(find.text('Daret'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
   });

@@ -16,8 +16,6 @@ String initialsOf(String name) {
   return (parts.first[0] + parts.last[0]).toUpperCase();
 }
 
-String formatDate(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
-
 String formatDateTime(DateTime d) => DateFormat('dd/MM/yyyy HH:mm').format(d);
 
 /// Les dates Java peuvent avoir 9 décimales : on garde 6 chiffres au plus.

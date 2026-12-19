@@ -35,6 +35,22 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
   /// Dernier code vérifié : évite de relancer la requête à chaque image du scanner.
   String? _lastChecked;
 
+  /// Résultat (valide ou non), amené à l'écran une fois la vérification faite.
+  final _resultKey = GlobalKey();
+
+  void _revealResult() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _resultKey.currentContext;
+      if (ctx == null || !mounted) return;
+      Scrollable.ensureVisible(
+        ctx,
+        alignment: 0.1,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
   @override
   void dispose() {
     _code.dispose();
@@ -67,7 +83,10 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
         });
       }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+        _revealResult();
+      }
     }
   }
 
@@ -159,6 +178,7 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
           if (_error != null) ...[
             const SizedBox(height: 18),
             AppCard.info(
+              key: _resultKey,
               color: c.dangerSoft,
               padding: const EdgeInsets.all(14),
               child: Row(
@@ -181,7 +201,7 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
           ],
           if (_receipt != null) ...[
             const SizedBox(height: 26),
-            _ValidReceipt(receipt: _receipt!),
+            _ValidReceipt(key: _resultKey, receipt: _receipt!),
           ],
         ],
       ),
@@ -192,7 +212,7 @@ class _VerifyReceiptScreenState extends ConsumerState<VerifyReceiptScreen> {
 /// Reçu reconnu : montant et détails sur une carte ticket.
 class _ValidReceipt extends StatelessWidget {
   final Receipt receipt;
-  const _ValidReceipt({required this.receipt});
+  const _ValidReceipt({super.key, required this.receipt});
 
   @override
   Widget build(BuildContext context) {

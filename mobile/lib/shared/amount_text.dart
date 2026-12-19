@@ -17,6 +17,9 @@ class AmountText extends StatelessWidget {
   final FontWeight currencyWeight;
   final TextAlign? textAlign;
 
+  /// Compte de 0 jusqu'au montant au premier affichage (sauf animations réduites).
+  final bool animate;
+
   const AmountText(
     this.amount, {
     super.key,
@@ -28,6 +31,7 @@ class AmountText extends StatelessWidget {
     this.currencyColor,
     this.currencyWeight = FontWeight.w600,
     this.textAlign,
+    this.animate = false,
   });
 
   /// Grand montant du hero : 58/800, "MAD" 18/600.
@@ -37,14 +41,28 @@ class AmountText extends StatelessWidget {
     this.color,
     this.currencyColor,
     this.textAlign,
+    this.animate = false,
   })  : size = 58,
         weight = FontWeight.w800,
         letterSpacing = -2.3,
         currencySize = 18,
         currencyWeight = FontWeight.w600;
 
+  static const countUpDuration = Duration(milliseconds: 900);
+
   @override
   Widget build(BuildContext context) {
+    if (!animate) return _text(context, amount);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: amount),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : countUpDuration,
+      curve: Curves.easeOutCubic,
+      // Valeurs entières pendant le comptage, montant exact à la fin.
+      builder: (context, v, _) => _text(context, v == amount ? amount : v.roundToDouble()),
+    );
+  }
+
+  Widget _text(BuildContext context, double amount) {
     final c = context.colors;
     final base = TextStyle(
       fontFamily: AppFonts.display,
@@ -56,7 +74,13 @@ class AmountText extends StatelessWidget {
       color: color ?? c.textPrimary,
     );
     if (currencySize == null) {
-      return Text(formatMad(amount), style: base, textAlign: textAlign, maxLines: 1);
+      return Text(
+        formatMad(amount),
+        style: base,
+        textAlign: textAlign,
+        maxLines: 1,
+        semanticsLabel: formatMad(this.amount),
+      );
     }
     return Text.rich(
       TextSpan(children: [
@@ -76,7 +100,7 @@ class AmountText extends StatelessWidget {
       style: base,
       textAlign: textAlign,
       maxLines: 1,
-      semanticsLabel: formatMad(amount),
+      semanticsLabel: formatMad(this.amount),
     );
   }
 }

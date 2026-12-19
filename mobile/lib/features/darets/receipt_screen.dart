@@ -86,6 +86,7 @@ class ReceiptScreen extends ConsumerWidget {
       body: AsyncView<Receipt>(
         value: async,
         onRetry: () => ref.invalidate(receiptProvider(contributionId)),
+        errorHeader: const ScreenHeader(title: 'Reçu'),
         loading: Padding(
           padding: EdgeInsets.fromLTRB(16, pad.top + 16, 16, 0),
           child: const Column(

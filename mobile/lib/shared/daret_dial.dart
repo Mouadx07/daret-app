@@ -144,7 +144,7 @@ class _DaretDialState extends State<DaretDial> with SingleTickerProviderStateMix
                         isMe: widget.members[i].isMe,
                       ),
                     ),
-                  Positioned.fill(child: Center(child: _CenterLabel(dial: widget))),
+                  Positioned.fill(child: Center(child: _CenterLabel(dial: widget, t: t))),
                 ],
               );
             },
@@ -218,7 +218,10 @@ class DaretDialAvatar extends StatelessWidget {
 
 class _CenterLabel extends StatelessWidget {
   final DaretDial dial;
-  const _CenterLabel({required this.dial});
+
+  /// Avancement de l'animation d'entrée : le tour et la cagnotte comptent avec l'arc.
+  final double t;
+  const _CenterLabel({required this.dial, required this.t});
 
   @override
   Widget build(BuildContext context) {
@@ -252,7 +255,7 @@ class _CenterLabel extends StatelessWidget {
           const SizedBox(height: 2),
           Text.rich(
             TextSpan(children: [
-              TextSpan(text: '$shown'),
+              TextSpan(text: '${(shown * t).round()}'),
               TextSpan(
                 text: '/$n',
                 style: big.copyWith(fontSize: 20, letterSpacing: -0.4, color: c.textFaint),
@@ -266,7 +269,7 @@ class _CenterLabel extends StatelessWidget {
           ],
           if (dial.amount != null && !finished && current != null) ...[
             const SizedBox(height: 2),
-            AmountText(dial.amount!, size: 17),
+            AmountText(t >= 1 ? dial.amount! : (dial.amount! * t).roundToDouble(), size: 17),
           ],
         ],
       ),

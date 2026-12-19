@@ -68,6 +68,7 @@ class HomeScreen extends ConsumerWidget {
           ]);
         },
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 16, bottom: 14),
           children: [
             Padding(
@@ -111,10 +112,7 @@ class HomeScreen extends ConsumerWidget {
                   daret: darets.valueOrNull?.where((x) => x.id == d.prochaineEcheance?.daretId).firstOrNull,
                 ),
                 loading: () => const SkeletonBox(height: 232, radius: 28),
-                error: (e, _) => AppCard(
-                  radius: 28,
-                  child: ErrorView(message: errorMessage(e), onRetry: () => ref.invalidate(dashboardProvider)),
-                ),
+                error: (e, _) => ErrorView(message: errorMessage(e), onRetry: () => ref.invalidate(dashboardProvider)),
               ),
             ),
             SectionHeader(
@@ -127,15 +125,7 @@ class HomeScreen extends ConsumerWidget {
               child: AsyncView<List<Daret>>(
                 value: darets,
                 onRetry: () => ref.invalidate(homeDaretsProvider),
-                loading: const Column(
-                  children: [
-                    SkeletonBox(height: 72, radius: 20),
-                    SizedBox(height: 10),
-                    SkeletonBox(height: 72, radius: 20),
-                    SizedBox(height: 10),
-                    SkeletonBox(height: 72, radius: 20),
-                  ],
-                ),
+                loading: const SkeletonList(),
                 data: (items) {
                   if (items.isEmpty) return const _EmptyDarets();
                   final sorted = [...items]..sort((a, b) => _statusRank(a.statut).compareTo(_statusRank(b.statut)));
@@ -241,7 +231,7 @@ class _NextDueHero extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          AmountText.hero(due.montant, color: c.onMajorelle, currencyColor: soft),
+          AmountText.hero(due.montant, color: c.onMajorelle, currencyColor: soft, animate: true),
           const SizedBox(height: 14),
           Text(
             line,

@@ -63,6 +63,7 @@ class NotificationsScreen extends ConsumerWidget {
           await ref.read(notificationsProvider.future);
         },
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, top, 16, 24),
           children: [
             Padding(
@@ -79,15 +80,7 @@ class NotificationsScreen extends ConsumerWidget {
             AsyncView<List<AppNotification>>(
               value: async,
               onRetry: () => ref.invalidate(notificationsProvider),
-              loading: const Column(
-                children: [
-                  SkeletonBox(height: 72, radius: 20),
-                  SizedBox(height: 8),
-                  SkeletonBox(height: 72, radius: 20),
-                  SizedBox(height: 8),
-                  SkeletonBox(height: 72, radius: 20),
-                ],
-              ),
+              loading: const SkeletonList(gap: 8),
               data: (items) {
                 if (items.isEmpty) {
                   return const EmptyState(

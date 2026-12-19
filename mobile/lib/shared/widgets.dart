@@ -25,28 +25,45 @@ Future<bool> runAction(BuildContext context, Future<void> Function() action, {St
   }
 }
 
+/// État d'erreur : même carte que l'état vide, icône sur fond rouge doux et bouton « Réessayer ».
 class ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
-  const ErrorView({super.key, required this.message, required this.onRetry});
+  final String title;
+  const ErrorView({super.key, required this.message, required this.onRetry, this.title = 'Chargement impossible'});
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Center(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: c.border),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: context.colors.dangerSoft, shape: BoxShape.circle),
-              child: Icon(Icons.cloud_off_rounded, size: 32, color: context.colors.danger),
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: c.dangerSoft, shape: BoxShape.circle),
+              child: Icon(Icons.cloud_off_rounded, size: 22, color: c.danger),
             ),
             const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: TextStyle(color: context.colors.textPrimary)),
+            Text(title, textAlign: TextAlign.center, style: context.text.titleMedium),
+            const SizedBox(height: 4),
+            Text(message, textAlign: TextAlign.center, style: context.text.bodySmall),
             const SizedBox(height: 14),
-            OutlinedButton(onPressed: onRetry, child: const Text('Réessayer')),
-          ]),
+            CompactButton(label: 'Réessayer', icon: Icons.refresh_rounded, onPressed: onRetry),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// État vide : icône dans un cercle doux, titre et légende, dans une carte.
@@ -89,19 +106,35 @@ class AsyncView<T> extends StatelessWidget {
   final Widget Function(T data) data;
   final VoidCallback onRetry;
   final Widget? loading;
+
+  /// Écrans plein écran : en-tête (avec retour) affiché au-dessus de l'erreur,
+  /// pour ne jamais laisser l'utilisateur bloqué.
+  final Widget? errorHeader;
+
+  /// Marges autour de l'en-tête et de l'erreur (par défaut : sous la barre d'état).
+  final EdgeInsetsGeometry? errorPadding;
   const AsyncView({
     super.key,
     required this.value,
     required this.data,
     required this.onRetry,
     this.loading,
+    this.errorHeader,
+    this.errorPadding,
   });
 
   @override
   Widget build(BuildContext context) => value.when(
         data: data,
-        loading: () => loading ?? const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorView(message: errorMessage(e), onRetry: onRetry),
+        loading: () => loading ?? const SkeletonList(),
+        error: (e, _) {
+          final view = ErrorView(message: errorMessage(e), onRetry: onRetry);
+          if (errorHeader == null) return view;
+          return Padding(
+            padding: errorPadding ?? EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, 24),
+            child: Column(children: [errorHeader!, Expanded(child: view)]),
+          );
+        },
       );
 }
 
@@ -199,7 +232,20 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Balayage figé quand l'utilisateur réduit les animations.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _ctrl
+        ..stop()
+        ..value = 0.5;
+    } else if (!_ctrl.isAnimating) {
+      _ctrl.repeat();
+    }
   }
 
   @override
@@ -232,6 +278,27 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
       },
     );
   }
+}
+
+/// Squelette d'une liste de lignes (cartes de 20 de rayon), pendant le chargement.
+class SkeletonList extends StatelessWidget {
+  final int count;
+  final double height;
+  final double gap;
+  const SkeletonList({super.key, this.count = 3, this.height = 72, this.gap = 10});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Chargement',
+        child: Column(
+          children: [
+            for (var i = 0; i < count; i++) ...[
+              if (i > 0) SizedBox(height: gap),
+              SkeletonBox(height: height, radius: 20),
+            ],
+          ],
+        ),
+      );
 }
 
 class PaginationBar extends StatelessWidget {
@@ -324,7 +391,7 @@ Future<void> showYourTurnDialog(
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.4, color: soft),
               ),
               const SizedBox(height: 18),
-              AmountText.hero(cagnotte, color: c.onMajorelle, currencyColor: soft),
+              AmountText.hero(cagnotte, color: c.onMajorelle, currencyColor: soft, animate: true),
               const SizedBox(height: 8),
               Text(
                 '$paidCount sur $membersCount ont déjà versé leur part',

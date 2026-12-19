@@ -53,6 +53,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
           await ref.read(_adminStatsProvider.future);
         },
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, top, 16, 24),
           children: [
             const ScreenHeader(title: 'Administration', subtitle: 'Vue d’ensemble de la plateforme'),
@@ -110,7 +111,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
         AsyncView<PageData<AdminUser>>(
           value: users,
           onRetry: _reload,
-          loading: const _ListSkeleton(),
+          loading: const SkeletonList(height: 68, gap: 8),
           data: (page) {
             final filtered = page.items
                 .where((u) =>
@@ -149,7 +150,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   Widget _daretsTab() => AsyncView<PageData<Daret>>(
         value: ref.watch(_adminDaretsProvider),
         onRetry: _reload,
-        loading: const _ListSkeleton(),
+        loading: const SkeletonList(height: 68, gap: 8),
         data: (page) => page.items.isEmpty
             ? const EmptyState(icon: Icons.groups_outlined, title: 'Aucune daret')
             : Column(
@@ -165,7 +166,7 @@ class _AdminScreenState extends ConsumerState<AdminScreen> {
   Widget _reportsTab() => AsyncView<PageData<SignalementItem>>(
         value: ref.watch(_adminReportsProvider),
         onRetry: _reload,
-        loading: const _ListSkeleton(),
+        loading: const SkeletonList(height: 68, gap: 8),
         data: (page) => page.items.isEmpty
             ? const EmptyState(
                 icon: Icons.verified_outlined,
@@ -320,19 +321,4 @@ class _ReportCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ListSkeleton extends StatelessWidget {
-  const _ListSkeleton();
-
-  @override
-  Widget build(BuildContext context) => const Column(
-        children: [
-          SkeletonBox(height: 68, radius: 20),
-          SizedBox(height: 8),
-          SkeletonBox(height: 68, radius: 20),
-          SizedBox(height: 8),
-          SkeletonBox(height: 68, radius: 20),
-        ],
-      );
 }

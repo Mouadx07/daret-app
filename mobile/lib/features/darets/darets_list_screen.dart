@@ -50,10 +50,11 @@ class _DaretsListScreenState extends ConsumerState<DaretsListScreen> {
     super.dispose();
   }
 
-  Future<void> _load({int? page}) async {
+  /// `silent` : rafraîchissement par glissement, la liste reste affichée pendant le chargement.
+  Future<void> _load({int? page, bool silent = false}) async {
     final target = page ?? _page;
     setState(() {
-      _loading = true;
+      _loading = !silent;
       _error = null;
     });
     try {
@@ -118,8 +119,9 @@ class _DaretsListScreenState extends ConsumerState<DaretsListScreen> {
     final top = MediaQuery.paddingOf(context).top + 16;
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: () => _load(page: _page),
+        onRefresh: () => _load(page: _page, silent: true),
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(top: top, bottom: 24),
           children: [
             Padding(
@@ -188,15 +190,7 @@ class _DaretsListScreenState extends ConsumerState<DaretsListScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: _loading
-                  ? const Column(
-                      children: [
-                        SkeletonBox(height: 72, radius: 20),
-                        SizedBox(height: 10),
-                        SkeletonBox(height: 72, radius: 20),
-                        SizedBox(height: 10),
-                        SkeletonBox(height: 72, radius: 20),
-                      ],
-                    )
+                  ? const SkeletonList()
                   : _error != null
                       ? ErrorView(message: _error!, onRetry: () => _load(page: _page))
                       : _items.isEmpty

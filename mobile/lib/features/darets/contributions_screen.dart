@@ -40,10 +40,11 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
     _load(page: 0);
   }
 
-  Future<void> _load({int? page}) async {
+  /// `silent` : rafraîchissement par glissement, la liste reste affichée pendant le chargement.
+  Future<void> _load({int? page, bool silent = false}) async {
     final target = page ?? _page;
     setState(() {
-      _loading = true;
+      _loading = !silent;
       _error = null;
     });
     try {
@@ -66,8 +67,9 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
     final top = MediaQuery.paddingOf(context).top + 16;
     return Scaffold(
       body: RefreshIndicator(
-        onRefresh: () => _load(page: 0),
+        onRefresh: () => _load(page: 0, silent: true),
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(top: top, bottom: 24),
           children: [
             Padding(
@@ -96,15 +98,7 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: _loading
-                  ? const Column(
-                      children: [
-                        SkeletonBox(height: 68, radius: 20),
-                        SizedBox(height: 8),
-                        SkeletonBox(height: 68, radius: 20),
-                        SizedBox(height: 8),
-                        SkeletonBox(height: 68, radius: 20),
-                      ],
-                    )
+                  ? const SkeletonList(height: 68, gap: 8)
                   : _error != null
                       ? ErrorView(message: _error!, onRetry: () => _load(page: _page))
                       : _items.isEmpty

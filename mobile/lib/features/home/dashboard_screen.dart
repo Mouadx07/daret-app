@@ -61,6 +61,7 @@ class DashboardScreen extends ConsumerWidget {
           await ref.read(dashboardProvider.future);
         },
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(16, top, 16, 24),
           children: [
             const Padding(

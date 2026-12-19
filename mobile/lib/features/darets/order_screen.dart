@@ -117,6 +117,8 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
         child: AsyncView<List<Member>>(
           value: async,
           onRetry: () => ref.invalidate(membersProvider(widget.daretId)),
+          errorHeader: const ScreenHeader(title: 'Ordre de passage'),
+          errorPadding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           loading: const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: Column(

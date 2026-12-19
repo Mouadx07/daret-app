@@ -12,6 +12,7 @@ import '../../shared/app_card.dart';
 import '../../shared/buttons.dart';
 import '../../shared/daret_dial.dart';
 import '../../shared/icon_circle_button.dart';
+import '../../shared/screen_header.dart';
 import '../../shared/segment_bar.dart';
 import '../../shared/status.dart';
 import '../../shared/widgets.dart';
@@ -172,6 +173,7 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
       body: AsyncView<Daret>(
         value: daretAsync,
         onRetry: _reload,
+        errorHeader: ScreenHeader(title: 'Daret', onBack: _back),
         loading: Padding(
           padding: EdgeInsets.fromLTRB(16, top, 16, 0),
           child: const Column(
@@ -203,6 +205,7 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                     await ref.read(daretProvider(widget.id).future);
                   },
                   child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(16, top, 16, 16),
                     children: [
                       _Header(

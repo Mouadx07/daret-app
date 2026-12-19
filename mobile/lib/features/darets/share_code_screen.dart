@@ -28,6 +28,7 @@ class ShareCodeScreen extends ConsumerWidget {
       body: AsyncView<Daret>(
         value: async,
         onRetry: () => ref.invalidate(daretProvider(daretId)),
+        errorHeader: const ScreenHeader(title: 'Inviter des membres'),
         loading: Padding(
           padding: EdgeInsets.fromLTRB(16, top, 16, 0),
           child: const Column(
