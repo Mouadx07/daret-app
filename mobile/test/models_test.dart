@@ -80,4 +80,48 @@ void main() {
   test('formatMad groupe les milliers', () {
     expect(formatMad(1500), '1\u202F500\u00A0MAD');
   });
+
+  test('CycleItem.fromJson lit les membres en attente', () {
+    final c = CycleItem.fromJson({
+      'id': 4,
+      'numero': 4,
+      'dateEcheance': '2027-01-15',
+      'cagnotte': 5000,
+      'statut': 'EN_COURS',
+      'beneficiaireMembershipId': 9,
+      'beneficiaireNom': 'Hamza Mansouri',
+      'cotisationsPayees': 7,
+      'cotisationsTotal': 10,
+      'enAttente': [
+        {'userId': 1, 'nom': 'Salma Bennani', 'statut': 'EN_ATTENTE'},
+        {'userId': 8, 'nom': 'Rachid Zerouali', 'statut': 'EN_RETARD'},
+      ],
+    });
+    expect(c.enAttente, hasLength(2));
+    expect(c.enAttente.last.statut, 'EN_RETARD');
+
+    final ancien = CycleItem.fromJson({
+      'id': 1,
+      'numero': 1,
+      'dateEcheance': '2026-11-15',
+      'cagnotte': 5000,
+      'statut': 'CLOTURE',
+      'beneficiaireNom': 'Karim Bennani',
+      'cotisationsPayees': 10,
+      'cotisationsTotal': 10,
+    });
+    expect(ancien.enAttente, isEmpty);
+  });
+
+  test('dates et noms au format court', () {
+    expect(formatDayMonth(DateTime(2027, 1, 15)), '15 janv.');
+    expect(formatLongDate(DateTime(2027, 4, 15)), '15 avril 2027');
+    expect(daysUntil(DateTime(2027, 1, 15), now: DateTime(2027, 1, 11, 22)), 4);
+    expect(dueInLabel(4), 'dans 4 jours');
+    expect(dueInLabel(1), 'demain');
+    expect(dueInLabel(0), "aujourd'hui");
+    expect(dueInLabel(-2), 'en retard de 2 j');
+    expect(shortNameOf('Rachid Zerouali'), 'Rachid Z.');
+    expect(firstNameOf('Hamza Mansouri'), 'Hamza');
+  });
 }

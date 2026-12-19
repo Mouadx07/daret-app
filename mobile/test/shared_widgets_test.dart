@@ -4,6 +4,7 @@ import 'package:daret_mobile/shared/mini_dial.dart';
 import 'package:daret_mobile/shared/segment_bar.dart';
 import 'package:daret_mobile/shared/slide_to_confirm.dart';
 import 'package:daret_mobile/shared/status.dart';
+import 'package:daret_mobile/shared/ticket_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -162,5 +163,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(confirmed, 1);
     });
+  });
+
+  testWidgets('TicketCard affiche ses lignes et son pied en clair et en sombre', (tester) async {
+    for (final theme in [buildTheme(), buildDarkTheme()]) {
+      await tester.pumpWidget(_wrap(
+        const SizedBox(
+          width: 358,
+          child: TicketCard(
+            rows: [
+              TicketRow(label: 'Daret', value: 'Famille Bennani'),
+              TicketRow(label: 'Tour', value: '4 sur 10', tabular: true),
+            ],
+            footer: Text('Payé à temps'),
+          ),
+        ),
+        theme: theme,
+      ));
+      expect(find.text('Famille Bennani'), findsOneWidget);
+      expect(find.text('4 sur 10'), findsOneWidget);
+      expect(find.text('Payé à temps'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
   });
 }

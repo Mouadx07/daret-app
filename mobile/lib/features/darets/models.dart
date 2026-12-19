@@ -115,6 +115,8 @@ class CycleItem {
   final String beneficiaireNom;
   final int payees;
   final int total;
+  /// Membres actifs qui n'ont pas encore payé ce tour.
+  final List<PendingPayer> enAttente;
   CycleItem.fromJson(Map<String, dynamic> j)
       : id = j['id'] as int,
         numero = j['numero'] as int,
@@ -123,7 +125,20 @@ class CycleItem {
         statut = j['statut'] as String,
         beneficiaireNom = j['beneficiaireNom'] as String,
         payees = j['cotisationsPayees'] as int,
-        total = j['cotisationsTotal'] as int;
+        total = j['cotisationsTotal'] as int,
+        enAttente = ((j['enAttente'] as List?) ?? const [])
+            .map((e) => PendingPayer.fromJson(e as Map<String, dynamic>))
+            .toList();
+}
+
+class PendingPayer {
+  final int userId;
+  final String nom;
+  final String statut;
+  PendingPayer.fromJson(Map<String, dynamic> j)
+      : userId = j['userId'] as int,
+        nom = j['nom'] as String,
+        statut = j['statut'] as String;
 }
 
 class ContributionItem {

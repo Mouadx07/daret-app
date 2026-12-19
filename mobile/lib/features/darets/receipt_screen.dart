@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -8,7 +11,11 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../shared/amount_text.dart';
+import '../../shared/buttons.dart';
+import '../../shared/icon_circle_button.dart';
 import '../../shared/status.dart';
+import '../../shared/ticket_card.dart';
 import '../../shared/widgets.dart';
 import 'darets_repository.dart';
 import 'models.dart';
@@ -75,93 +82,160 @@ class ReceiptScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(receiptProvider(contributionId));
+    final pad = MediaQuery.paddingOf(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Reçu de cotisation')),
       body: AsyncView<Receipt>(
         value: async,
         onRetry: () => ref.invalidate(receiptProvider(contributionId)),
-        data: (r) => ListView(
-          padding: const EdgeInsets.all(20),
+        loading: Padding(
+          padding: EdgeInsets.fromLTRB(16, pad.top + 16, 16, 0),
+          child: const Column(
+            children: [
+              SkeletonBox(height: 44, radius: 22),
+              SizedBox(height: 28),
+              SkeletonBox(height: 90, width: 200),
+              SizedBox(height: 24),
+              SkeletonBox(height: 420, radius: 22),
+            ],
+          ),
+        ),
+        data: (r) => Column(
           children: [
-            Column(
-              children: [
-                Text('Montant versé', style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
-                const SizedBox(height: 4),
-                Text(
-                  formatMad(r.montant),
-                  style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 8),
-                const StatusPill(label: 'Paiement simulé', tone: PillTone.saffron),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    StatusPill.paiement('PAYE'),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      // Fond blanc conservé en sombre : nécessaire à la lecture du QR.
-                      decoration: BoxDecoration(
-                        color: context.colors.onMajorelle,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: QrImageView(data: r.codeRecu, size: 185),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Scannez pour vérifier ce reçu',
-                      style: TextStyle(fontSize: 12, color: context.colors.textMuted),
-                    ),
-                    Divider(height: 28, color: context.colors.border),
-                    Row(
-                      children: [
-                        Text('Reçu', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
-                        const Spacer(),
-                        Text(r.codeRecu, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Tour ${r.cycleNumero} · ${r.daretNom}',
-                            style: TextStyle(fontSize: 12, color: context.colors.textMuted),
-                          ),
-                        ),
-                        Text(
-                          formatDateTime(r.datePaiement),
-                          style: TextStyle(fontSize: 12, color: context.colors.textMuted),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(16, pad.top + 16, 16, 16),
+                children: [
+                  _TopBar(onBack: () => context.canPop() ? context.pop() : context.go('/')),
+                  const SizedBox(height: 26),
+                  _AmountBlock(receipt: r),
+                  const SizedBox(height: 24),
+                  TicketCard(
+                    rows: [
+                      TicketRow(label: 'Daret', value: r.daretNom),
+                      TicketRow(label: 'Tour', value: '${r.cycleNumero}', tabular: true),
+                      TicketRow(label: 'Membre', value: r.membreNom),
+                      TicketRow(label: 'Payé le', value: formatDateTime(r.datePaiement), tabular: true),
+                      const TicketRow(label: 'Mode', value: 'Paiement simulé'),
+                    ],
+                    footerPadding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
+                    footer: _QrBlock(code: r.codeRecu),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              onPressed: () => _exportPdf(r),
-              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-              label: const Text('Télécharger / Imprimer le PDF'),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: r.codeRecu));
-                showSnack(context, 'Code reçu copié : ${r.codeRecu}');
-              },
-              icon: const Icon(Icons.copy, size: 18),
-              label: const Text('Copier le code reçu'),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, math.max(pad.bottom, 16) + 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ActionButton(
+                    label: 'Exporter en PDF',
+                    subtitle: 'Télécharger ou imprimer le reçu',
+                    onPressed: () => _exportPdf(r),
+                  ),
+                  const SizedBox(height: 4),
+                  LinkButton(
+                    label: 'Copier le code du reçu',
+                    fontSize: 14,
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: r.codeRecu));
+                      showSnack(context, 'Code reçu copié : ${r.codeRecu}');
+                    },
+                  ),
+                ],
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  final VoidCallback onBack;
+  const _TopBar({required this.onBack});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          IconCircleButton(icon: Icons.chevron_left_rounded, iconSize: 24, tooltip: 'Retour', onPressed: onBack),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                'Reçu de cotisation',
+                style: context.text.titleLarge!.copyWith(fontSize: 21, letterSpacing: -0.21),
+              ),
+            ),
+          ),
+        ],
+      );
+}
+
+class _AmountBlock extends StatelessWidget {
+  final Receipt receipt;
+  const _AmountBlock({required this.receipt});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      children: [
+        Text('Montant versé', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.textMuted)),
+        const SizedBox(height: 6),
+        AmountText(receipt.montant, size: 52, letterSpacing: -2.1, currencySize: 18, currencyColor: c.textMuted),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            StatusPill.paiement('PAYE'),
+            const SizedBox(width: 6),
+            const StatusPill(label: 'Paiement simulé', tone: PillTone.neutral),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _QrBlock extends StatelessWidget {
+  final String code;
+  const _QrBlock({required this.code});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(10),
+          // Fond blanc conservé en sombre : nécessaire à la lecture du QR.
+          decoration: BoxDecoration(
+            color: c.onMajorelle,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: c.border),
+          ),
+          child: QrImageView(data: code, size: 164, padding: EdgeInsets.zero),
+        ),
+        const SizedBox(height: 14),
+        SelectableText(
+          code,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: AppFonts.display,
+            fontFeatures: AppFonts.tabular,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+            color: c.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text('Scannez pour vérifier ce reçu', style: context.text.bodySmall),
+      ],
     );
   }
 }

@@ -266,8 +266,15 @@ public class DaretService {
         return cycleRepository.findByDaret_IdOrderByNumeroAsc(id).stream().map(c -> {
             List<Contribution> contribs = contributionRepository.findByCycle_Id(c.getId());
             long paid = contribs.stream().filter(x -> x.getStatut() == PaymentStatus.PAYE).count();
+            List<CycleResponse.PendingPayer> pending = contribs.stream()
+                    .filter(x -> x.getStatut() != PaymentStatus.PAYE && x.getMembership().getStatut() == MemberStatus.ACTIF)
+                    .sorted(Comparator.comparing((Contribution x) -> x.getMembership().getOrdrePassage(),
+                            Comparator.nullsLast(Comparator.naturalOrder())))
+                    .map(x -> new CycleResponse.PendingPayer(x.getMembership().getUser().getId(),
+                            x.getMembership().getUser().getNom(), x.getStatut()))
+                    .toList();
             return new CycleResponse(c.getId(), c.getNumero(), c.getDateEcheance(), c.getCagnotte(), c.getStatut(),
-                    c.getBeneficiaire().getId(), c.getBeneficiaire().getUser().getNom(), paid, contribs.size());
+                    c.getBeneficiaire().getId(), c.getBeneficiaire().getUser().getNom(), paid, contribs.size(), pending);
         }).toList();
     }
 

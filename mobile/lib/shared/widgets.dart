@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_error.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
-import 'zellige_header.dart';
+import 'amount_text.dart';
+import 'buttons.dart';
+import 'zellige_motif.dart';
 
 void showSnack(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
@@ -243,7 +245,8 @@ class PaginationBar extends StatelessWidget {
   }
 }
 
-/// Écran modal "C'est votre tour" (F-26, RG-12 : vocabulaire neutre).
+/// Fenêtre "C'est votre tour" : carte majorelle, étoile zellige safran, cagnotte du tour.
+/// `isCurrent: false` quand le tour n'a pas encore commencé (il approche).
 Future<void> showYourTurnDialog(
   BuildContext context, {
   required String firstName,
@@ -253,72 +256,66 @@ Future<void> showYourTurnDialog(
   required int membersCount,
   required int paidCount,
   required VoidCallback onViewDetail,
+  bool isCurrent = true,
 }) {
   return showDialog(
     context: context,
-    builder: (c) => Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      clipBehavior: Clip.antiAlias,
-      child: ZelligeHeader(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 58,
-              height: 58,
-              decoration: BoxDecoration(
-                color: context.colors.saffron,
-                borderRadius: BorderRadius.circular(16),
+    builder: (dialogContext) {
+      final c = dialogContext.colors;
+      final soft = c.onMajorelle.withValues(alpha: 0.86);
+      return Dialog(
+        backgroundColor: c.onMajorelle.withValues(alpha: 0),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        child: HeroCard(
+          padding: const EdgeInsets.fromLTRB(22, 28, 22, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ZelligeStar(size: 56, holeColor: c.majorelle),
+              const SizedBox(height: 16),
+              Semantics(
+                header: true,
+                child: Text(
+                  isCurrent ? "C'est votre tour" : 'Votre tour approche',
+                  style: dialogContext.text.headlineSmall!.copyWith(color: c.onMajorelle),
+                ),
               ),
-              child: Icon(Icons.account_balance_wallet_outlined, color: context.colors.onSaffron, size: 30),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              "C'est votre tour",
-              style: context.text.headlineSmall!.copyWith(color: context.colors.onMajorelle),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '$firstName, vous recevez la cagnotte du tour $cycleNumero de $daretName.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.9), fontSize: 13),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              formatMad(cagnotte),
-              style: context.text.headlineLarge!.copyWith(color: context.colors.onMajorelle),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Versés par $membersCount membres · $paidCount déjà reçus',
-              style: TextStyle(color: context.colors.onMajorelle.withValues(alpha: 0.8), fontSize: 12),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: context.colors.onMajorelle,
-                foregroundColor: context.colors.majorelle,
+              const SizedBox(height: 8),
+              Text(
+                isCurrent
+                    ? '$firstName, vous recevez la cagnotte du tour $cycleNumero de « $daretName ».'
+                    : '$firstName, la cagnotte du tour $cycleNumero de « $daretName » vous sera versée.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.4, color: soft),
               ),
-              onPressed: () {
-                Navigator.of(c).pop();
-                onViewDetail();
-              },
-              child: const Text('Voir le détail du tour'),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: context.colors.onMajorelle,
-                backgroundColor: Colors.transparent,
-                side: BorderSide(color: context.colors.onMajorelle.withValues(alpha: 0.35)),
+              const SizedBox(height: 18),
+              AmountText.hero(cagnotte, color: c.onMajorelle, currencyColor: soft),
+              const SizedBox(height: 8),
+              Text(
+                '$paidCount sur $membersCount ont déjà versé leur part',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: c.onMajorelle.withValues(alpha: 0.78)),
               ),
-              onPressed: () => Navigator.of(c).pop(),
-              child: const Text('Fermer'),
-            ),
-          ],
+              const SizedBox(height: 22),
+              OnMajorelleButton(
+                label: 'Voir le détail du tour',
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  onViewDetail();
+                },
+              ),
+              const SizedBox(height: 6),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                style: TextButton.styleFrom(
+                  foregroundColor: c.onMajorelle,
+                  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, fontFamily: AppFonts.body),
+                ),
+                child: const Text('Plus tard'),
+              ),
+            ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
