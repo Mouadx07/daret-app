@@ -1,0 +1,839 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------ paquets
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tabularx,array,multirow,booktabs,longtable}
+\usepackage{amsmath,amssymb}
+\usepackage{fancyhdr}
+\usepackage{caption,subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,fit,calc,backgrounds}
+\usepackage{listings}
+\usepackage{chngcntr}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------ réglages
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\parskip}{6pt}
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\DeclareCaptionLabelFormat{scfig}{F{\footnotesize IGURE}~#2}
+\DeclareCaptionLabelFormat{sctab}{T{\footnotesize ABLE}~#2}
+\captionsetup{labelfont=bf,labelsep=endash,font=small,justification=centering}
+\captionsetup[figure]{labelformat=scfig}
+\captionsetup[table]{labelformat=sctab}
+\captionsetup[subfigure]{labelformat=parens,labelsep=space,labelfont=normalfont}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\thead}{\rowcolor{gray!20}}
+
+% en-tête et pied de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Daret}
+\fancyhead[R]{\small Application mobile de tontine et d'épargne collective}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% couleurs de la charte Majorelle
+\definecolor{majorelle}{HTML}{6050DC}
+\definecolor{safran}{HTML}{F0A532}
+\definecolor{fondclair}{HTML}{F5F4FA}
+\definecolor{fondsombre}{HTML}{09081A}
+\definecolor{surfsombre}{HTML}{15132E}
+\definecolor{encre}{HTML}{120F2E}
+\definecolor{encreclaire}{HTML}{F1EFFF}
+\definecolor{gris}{HTML}{5E5A7A}
+\definecolor{grisclair}{HTML}{A29FC4}
+\definecolor{accentsombre}{HTML}{A99BFF}
+\definecolor{succes}{HTML}{1F7A4D}
+\definecolor{danger}{HTML}{B4361F}
+\newcommand{\swatch}[1]{\fcolorbox{gray!60}{#1}{\rule{0pt}{7pt}\hspace{16pt}}}
+
+% capture d'écran : image si le fichier existe, cadre réservé sinon
+\newcommand{\capture}[2]{%
+  \IfFileExists{figures/captures/#1.png}%
+    {\includegraphics[width=\linewidth]{figures/captures/#1.png}}%
+    {\fcolorbox{gray!60}{gray!8}{\parbox[c][1.95\linewidth][c]{0.92\linewidth}{\centering\footnotesize\color{gray}Capture à insérer\\[2pt]\texttt{captures/\detokenize{#1}.png}}}}%
+  \\[-2pt]\subcaption{#2}}
+
+\lstset{literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {ç}{{\c c}}1 {ô}{{\^o}}1 {É}{{\'E}}1 {î}{{\^i}}1 {û}{{\^u}}1 {ù}{{\`u}}1,
+  basicstyle=\ttfamily\small,columns=fixed,basewidth=0.52em,keepspaces=true,frame=single,rulecolor=\color{gray!60},
+  backgroundcolor=\color{gray!5},breaklines=true,showstringspaces=false,xleftmargin=4pt,xrightmargin=4pt}
+
+% styles TikZ communs
+\tikzset{
+  bloc/.style={draw=gray!70,rounded corners=3pt,fill=gray!6,align=center,font=\small,inner sep=6pt},
+  blocM/.style={draw=majorelle,rounded corners=3pt,fill=majorelle!8,align=center,font=\small,inner sep=6pt},
+  fleche/.style={-{Stealth[length=2.2mm]},thick,gray!70!black},
+  etat/.style={draw=gray!70,rounded corners=8pt,fill=gray!6,font=\small\ttfamily,minimum width=2.6cm,minimum height=8mm},
+}
+
+\newsavebox{\bonhommebox}
+\sbox{\bonhommebox}{\tikz[scale=0.42,line width=0.7pt]{\draw (0,0.95) circle (0.22); \draw (0,0.73)--(0,0.15) (-0.38,0.52)--(0.38,0.52) (0,0.15)--(-0.3,-0.35) (0,0.15)--(0.3,-0.35);}}
+\newcommand{\bonhomme}{\usebox{\bonhommebox}}
+
+\begin{document}
+
+% ================================================================== page de garde
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{minipage}[c]{0.45\textwidth}\textbf{UNIVERSITÉ EMSI}\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.5\textwidth}\raggedleft\includegraphics[width=\linewidth]{figures/logo_emsi.png}\end{minipage}
+
+\vspace{3.2cm}
+\begin{center}
+{\large\textbf{RAPPORT DE PROJET}}
+
+\vspace{2.2cm}
+\rule{\textwidth}{0.6pt}\\[0.6cm]
+{\LARGE Daret}\\[0.45cm]
+{\Large Application mobile de tontine et d'épargne collective}\\[0.45cm]
+{\large\textbf{Application Flutter et API Spring Boot}}\\[0.3cm]
+{\small Thème fintech \quad·\quad Flutter, Spring Boot, PostgreSQL}\\[0.5cm]
+\rule{\textwidth}{0.6pt}
+\end{center}
+
+\vspace{3cm}
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Présenté par :}\\[0.3cm]
+Mouad HANDAJI\\
+Mohammed Amine NABIL
+\end{minipage}
+
+\vfill
+\begin{center}\textbf{Année universitaire 2026--2027}\end{center}
+\end{titlepage}
+
+% ================================================================== pages liminaires
+\pagenumbering{roman}
+\thispagestyle{plain}
+\section*{Résumé}
+\vspace{6pt}
+
+La \emph{daret} (ou tontine) est une forme d'épargne collective très répandue au Maroc : un groupe de proches verse chaque mois la même somme, et la cagnotte ainsi constituée revient à tour de rôle à chacun des membres. Ce fonctionnement repose aujourd'hui sur la confiance, un carnet tenu par l'organisateur et des messages de rappel envoyés à la main. Il en résulte des oublis, des retards, des contestations sur l'ordre de passage et aucune trace des versements.
+
+Ce rapport présente \textbf{Daret}, une application mobile qui numérise ce fonctionnement de bout en bout. L'organisateur crée un groupe et partage un code d'invitation ; les membres le rejoignent puis sont validés ; l'ordre de passage est fixé par un tirage au sort vérifiable ou manuellement ; l'application génère alors l'ensemble des tours et de leurs échéances. Chaque membre paie sa cotisation (paiement simulé), reçoit un reçu doté d'un QR code vérifiable, et suit l'avancement de la collecte. Les tours se clôturent automatiquement lorsque tous les membres ont payé. Des rappels sont envoyés à J-3, J-1 et le jour de l'échéance, et un score de fiabilité mesure la ponctualité de chacun. Un espace d'administration permet de superviser les comptes et les groupes.
+
+La solution s'appuie sur une application \textbf{Flutter} (Riverpod, GoRouter, Dio) et une API REST \textbf{Spring Boot 3} sécurisée par JWT, adossée à \textbf{PostgreSQL} et conteneurisée avec Docker. Une attention particulière a été portée à l'interface : une charte graphique propre, baptisée \emph{Majorelle} d'après le bleu du jardin de Marrakech, un mode clair et un mode sombre, et des composants originaux comme le cadran de passage, qui rend visible en un coup d'œil la position de chacun dans le cycle, ou la confirmation de paiement par glissement. La qualité est assurée par des tests unitaires côté serveur et côté mobile, une analyse statique sans avertissement et une intégration continue GitHub Actions.
+
+\vfill
+\textbf{Mots clés :} Flutter, Spring Boot, application mobile, fintech, tontine, épargne collective, API REST, JWT, Riverpod, PostgreSQL, Docker, design system.
+
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\section*{Liste des abréviations}
+\addcontentsline{toc}{section}{Liste des abréviations}
+\vspace{6pt}
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.2cm}|L|}
+\hline
+\thead Abréviation & \textbf{Définition / Signification}\\\hline
+API & Application Programming Interface (interface de programmation)\\\hline
+CI & Continuous Integration (intégration continue)\\\hline
+CORS & Cross-Origin Resource Sharing (partage de ressources entre origines)\\\hline
+CRUD & Create, Read, Update, Delete (opérations de base sur les données)\\\hline
+DTO & Data Transfer Object (objet de transfert de données)\\\hline
+HTTP & HyperText Transfer Protocol\\\hline
+JPA & Jakarta Persistence API (correspondance objet--relationnel)\\\hline
+JSON & JavaScript Object Notation\\\hline
+JWT & JSON Web Token (jeton d'authentification signé)\\\hline
+MAD & Dirham marocain\\\hline
+ORM & Object-Relational Mapping\\\hline
+QR & Quick Response (code-barres bidimensionnel)\\\hline
+REST & Representational State Transfer\\\hline
+RG & Règle de gestion\\\hline
+SQL & Structured Query Language\\\hline
+UI / UX & User Interface / User Experience (interface / expérience utilisateur)\\\hline
+\end{tabularx}
+
+\newpage
+\pagenumbering{arabic}
+
+% ================================================================== 1
+\section{Introduction et objectifs}
+
+\subsection{Contexte}
+La tontine, appelée \emph{daret} au Maroc, est un mécanisme d'épargne collective informel. Un groupe de $n$ personnes s'engage à verser une somme fixe à chaque période (semaine, quinzaine ou mois). À chaque tour, la totalité des versements, la \emph{cagnotte}, est remise à un membre désigné. Après $n$ tours, chacun a reçu une fois la cagnotte et a versé exactement ce qu'il a reçu. Pour ceux qui reçoivent tôt, la daret joue le rôle d'un prêt sans intérêt ; pour ceux qui reçoivent tard, celui d'une épargne forcée.
+
+Ce système est simple, mais sa gestion pose des problèmes concrets :
+\begin{itemize}
+  \item \textbf{suivi manuel} : l'organisateur tient un carnet ou un groupe de messagerie et doit vérifier qui a payé ;
+  \item \textbf{retards et oublis} : aucun rappel automatique n'existe, et les relances sont souvent mal vécues ;
+  \item \textbf{ordre de passage contesté} : un tirage au sort fait à la main est difficile à prouver ;
+  \item \textbf{absence de traces} : en cas de litige, il n'existe pas de reçu ni d'historique des versements.
+\end{itemize}
+
+\subsection{Problématique}
+Le sujet du projet est formulé ainsi : \emph{« Daret : application de tontine et d'épargne collective, thème fintech »}. La question à laquelle l'application doit répondre est la suivante :
+
+\begin{center}
+\emph{Comment offrir aux membres d'une daret un outil mobile qui automatise l'organisation, les paiements et le suivi, tout en rendant chaque étape transparente et vérifiable ?}
+\end{center}
+
+\subsection{Objectifs}
+\begin{itemize}
+  \item permettre à un organisateur de \textbf{créer une daret} (montant, périodicité, nombre de membres, date de début) et d'inviter des membres par un code ;
+  \item fixer l'\textbf{ordre de passage} par un tirage au sort \emph{vérifiable} ou manuellement, puis générer automatiquement tous les tours ;
+  \item gérer le \textbf{paiement des cotisations} (simulé), produire un \textbf{reçu vérifiable} par QR code et clôturer les tours automatiquement ;
+  \item envoyer des \textbf{rappels} avant l'échéance et suivre la ponctualité de chacun grâce à un \textbf{score de fiabilité} ;
+  \item offrir une \textbf{interface mobile soignée}, en mode clair et en mode sombre, qui se démarque des interfaces génériques ;
+  \item fournir un \textbf{espace d'administration} pour superviser les comptes, les groupes et les signalements ;
+  \item livrer une base de code \textbf{testée, documentée et facile à lancer} (Docker, intégration continue).
+\end{itemize}
+
+\subsection{Organisation du rapport}
+La section~\ref{sec:besoins} analyse les besoins et les règles de gestion. La section~\ref{sec:conception} présente la conception : architecture, modèle de données, cycles de vie et API. La section~\ref{sec:design} décrit la charte graphique et les composants d'interface. La section~\ref{sec:realisation} présente la réalisation du serveur et de l'application mobile, écran par écran. Les sections~\ref{sec:tests} et \ref{sec:deploiement} traitent de la qualité et du déploiement, avant une discussion des limites et une conclusion.
+
+% ================================================================== 2
+\section{Analyse des besoins}\label{sec:besoins}
+
+\subsection{Acteurs}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3cm}|L|}
+\hline
+\thead Acteur & \textbf{Rôle}\\\hline
+Membre & Utilisateur inscrit. Rejoint des darets par code, paie ses cotisations, consulte ses reçus, son score et ses notifications.\\\hline
+Organisateur & Membre qui a créé une daret. Valide ou suspend les membres, fixe l'ordre de passage, modifie ou annule la daret tant qu'elle n'a pas démarré, peut clôturer un tour.\\\hline
+Administrateur & Supervise la plateforme : statistiques globales, suspension de comptes, consultation des darets, traitement des signalements, déclenchement manuel de la tâche quotidienne.\\\hline
+Système & Tâche planifiée quotidienne : passage des cotisations échues en retard, recalcul des scores et envoi des rappels.\\\hline
+\end{tabularx}
+\caption{Acteurs du système.}
+\label{tab:acteurs}
+\end{table}
+
+\subsection{Diagramme de cas d'utilisation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  uc/.style={draw=gray!70,ellipse,fill=gray!6,font=\footnotesize,minimum height=7mm,inner sep=1.5pt,text width=3.3cm,align=center},
+  acteur/.style={font=\small\bfseries,align=center},
+  lien/.style={gray!70!black}]
+  \node[draw=gray!60,rounded corners,minimum width=8.6cm,minimum height=12.4cm,label={[font=\small\bfseries]above:Application Daret}] (sys) at (0,0) {};
+  \node[uc] (u1) at (0,5.4) {S'inscrire / se connecter};
+  \node[uc] (u2) at (0,4.4) {Rejoindre une daret par code};
+  \node[uc] (u3) at (0,3.4) {Payer sa cotisation};
+  \node[uc] (u4) at (0,2.4) {Consulter et vérifier un reçu};
+  \node[uc] (u5) at (0,1.4) {Suivre tableau de bord et notifications};
+  \node[uc] (u6) at (0,0.2) {Créer / modifier une daret};
+  \node[uc] (u7) at (0,-0.8) {Valider ou suspendre un membre};
+  \node[uc] (u8) at (0,-1.8) {Fixer l'ordre (tirage ou manuel)};
+  \node[uc] (u9) at (0,-2.8) {Clôturer un tour};
+  \node[uc] (u10) at (0,-4.0) {Gérer comptes et signalements};
+  \node[uc] (u11) at (0,-5.0) {Consulter les statistiques};
+  \node[acteur] (m) at (-6,3.4) {\bonhomme\\Membre};
+  \node[acteur] (o) at (-6,-1.3) {\bonhomme\\Organisateur};
+  \node[acteur] (a) at (6,-4.5) {\bonhomme\\Administrateur};
+  \node[acteur] (s) at (6,2.4) {\bonhomme\\Système};
+  \foreach \u in {u1,u2,u3,u4,u5,u6} \draw[lien] (m.east) -- (\u.west);
+  \foreach \u in {u6,u7,u8,u9} \draw[lien] (o.east) -- (\u.west);
+  \foreach \u in {u10,u11} \draw[lien] (a.west) -- (\u.east);
+  \draw[lien,dashed] (s.west) -- (u5.east) node[midway,above,sloped,font=\scriptsize]{rappels};
+  \draw[-{Triangle[open,length=3mm]},gray!70!black] (o.north) -- (m.south) node[midway,right,font=\scriptsize]{hérite};
+\end{tikzpicture}
+\caption{Diagramme de cas d'utilisation.}
+\label{fig:cas}
+\end{figure}
+
+\subsection{Besoins fonctionnels}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|p{1.1cm}|>{\bfseries}p{3.4cm}|L|}
+\hline
+\thead \textbf{N°} & Besoin & \textbf{Description}\\\hline
+F-01 & Authentification & Inscription (nom, e-mail, mot de passe de 8 à 72 caractères, téléphone facultatif), connexion par JWT, déconnexion, redirection automatique vers la connexion à l'expiration du jeton.\\\hline
+F-02 & Profil & Consultation et modification du profil, changement de mot de passe, choix du thème (système, clair, sombre).\\\hline
+F-03 & Création de daret & Nom, montant (50 à 10 000 MAD), périodicité (hebdomadaire, quinzaine, mensuelle), 3 à 20 membres, date de début non passée. Un code d'invitation unique est généré.\\\hline
+F-04 & Invitation & Partage du code (texte et QR code) ; adhésion par saisie du code ; demande en attente jusqu'à validation par l'organisateur.\\\hline
+F-05 & Gestion des membres & Validation, suspension et retrait de membres ; un membre peut quitter une daret non démarrée.\\\hline
+F-06 & Ordre de passage & Tirage au sort avec graine enregistrée (vérifiable) ou ordre manuel ; génération automatique des tours, des échéances et des cotisations.\\\hline
+F-07 & Paiement & Paiement simulé de la cotisation du tour en cours, avec confirmation par glissement ; génération d'un reçu unique.\\\hline
+F-08 & Reçus & Reçu avec QR code, export PDF, vérification d'un reçu par scan ou saisie du code.\\\hline
+F-09 & Suivi & Détail d'une daret (cadran de passage, collecte du tour, calendrier des tours, membres), historique des cotisations, tableau de bord personnel.\\\hline
+F-10 & Notifications & Invitation, ordre fixé, paiement reçu, « c'est votre tour », rappels d'échéance ; marquage comme lu.\\\hline
+F-11 & Administration & Statistiques globales, recherche et suspension de comptes, liste des darets, signalements, tâche quotidienne manuelle.\\\hline
+\end{tabularx}
+\caption{Besoins fonctionnels.}
+\label{tab:fonctionnels}
+\end{table}
+
+\subsection{Règles de gestion}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|p{1.1cm}|L|}
+\hline
+\thead \textbf{N°} & \textbf{Règle}\\\hline
+RG-01 & La cagnotte d'un tour vaut le montant de la cotisation multiplié par le nombre de membres.\\\hline
+RG-02 & L'ordre ne peut être fixé que si la daret est \emph{complète} : le nombre de membres actifs est égal au nombre de places.\\\hline
+RG-03 & Chaque membre est bénéficiaire d'un seul tour ; il y a autant de tours que de membres.\\\hline
+RG-04 & L'échéance du tour $k$ (à partir de 0) vaut la date de début plus $k$ semaines, $2k$ semaines ou $k$ mois selon la périodicité.\\\hline
+RG-05 & Un tour est clôturé automatiquement dès que tous les membres actifs ont payé ; le tour suivant démarre et son bénéficiaire est notifié. Après le dernier tour, la daret est terminée.\\\hline
+RG-06 & Une daret ne peut être modifiée ou annulée par l'organisateur que tant qu'elle est ouverte ; l'organisateur ne peut ni quitter, ni être suspendu, ni être retiré de sa daret.\\\hline
+RG-07 & Une cotisation non payée à l'échéance passe « en retard » lors de la tâche quotidienne.\\\hline
+RG-08 & Score de fiabilité $= 100 \times \dfrac{\text{cotisations payées à temps}}{\text{cotisations échues}} - 5 \times (\text{retards de plus de 3 jours})$, borné entre 0 et 100 ; il vaut 100 tant qu'aucune cotisation n'est échue.\\\hline
+RG-09 & Le paiement est simulé : aucune transaction financière réelle n'a lieu.\\\hline
+RG-10 & Un reçu n'est accessible qu'au payeur, à l'organisateur ou à un administrateur ; son code permet d'en vérifier l'authenticité.\\\hline
+RG-11 & Un compte suspendu ne peut plus se connecter ; un compte administrateur ne peut pas être suspendu.\\\hline
+\end{tabularx}
+\caption{Règles de gestion.}
+\label{tab:rg}
+\end{table}
+
+\subsection{Besoins non fonctionnels}
+\begin{itemize}
+  \item \textbf{Sécurité} : mots de passe hachés (BCrypt), jeton JWT signé et stocké de façon chiffrée sur le téléphone, contrôle d'accès à chaque ressource (membre, organisateur, administrateur), validation de toutes les entrées.
+  \item \textbf{Ergonomie} : une action principale par écran, retours visuels immédiats (chargement, succès, erreur), libellés en français, cibles tactiles d'au moins 44 points.
+  \item \textbf{Accessibilité} : contrastes conformes au niveau AA, prise en compte du réglage « réduire les animations ».
+  \item \textbf{Portabilité} : Android, iOS et web à partir du même code Flutter.
+  \item \textbf{Maintenabilité} : architecture par fonctionnalité, analyse statique sans avertissement, tests automatisés, intégration continue.
+  \item \textbf{Déploiement} : lancement du serveur et de la base en une commande avec Docker Compose.
+\end{itemize}
+
+% ================================================================== 3
+\section{Conception}\label{sec:conception}
+
+\subsection{Architecture globale}
+L'application suit une architecture client--serveur en trois niveaux. L'application Flutter communique avec l'API Spring Boot en HTTP et JSON ; chaque requête porte le jeton JWT dans l'en-tête \texttt{Authorization}. L'API applique les règles de gestion et persiste les données dans PostgreSQL. Le serveur et la base sont décrits dans un fichier \texttt{docker-compose.yml}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.2cm]
+  \node[blocM,minimum width=3.6cm,minimum height=3.4cm] (app) {\textbf{Application Flutter}\\[4pt]\footnotesize Écrans (features)\\\footnotesize Riverpod · GoRouter\\\footnotesize Dio + intercepteur JWT\\\footnotesize Stockage sécurisé};
+  \node[bloc,minimum width=3.8cm,minimum height=3.4cm,right=3.3cm of app] (api) {\textbf{API Spring Boot 3}\\[4pt]\footnotesize Contrôleurs REST\\\footnotesize Services métier\\\footnotesize Spring Security + JWT\\\footnotesize Tâches planifiées\\\footnotesize Swagger / OpenAPI};
+  \node[bloc,minimum width=2.6cm,minimum height=3.4cm,right=1.4cm of api] (db) {\textbf{PostgreSQL 16}\\[4pt]\footnotesize 7 tables\\\footnotesize volume persistant};
+  \draw[fleche] ([yshift=5mm]app.east) -- node[above,font=\scriptsize]{HTTPS / JSON} node[below,font=\scriptsize]{Bearer JWT} ([yshift=5mm]api.west);
+  \draw[fleche] ([yshift=-5mm]api.west) -- node[below,font=\scriptsize]{réponses / erreurs} ([yshift=-5mm]app.east);
+  \draw[fleche,{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] (api) -- node[above,font=\scriptsize]{JPA} (db);
+  \begin{scope}[on background layer]
+    \node[draw=gray!50,dashed,rounded corners,fit=(api)(db),inner sep=8pt,label={[font=\scriptsize]below:Docker Compose}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Architecture globale de la solution.}
+\label{fig:archi}
+\end{figure}
+
+\subsection{Architecture du serveur}
+Le serveur est organisé en couches, chacune dans son paquetage :
+\begin{itemize}
+  \item \texttt{controller} : 8 contrôleurs REST (authentification, utilisateurs, darets, paiements, tableau de bord, notifications, signalements, administration) ;
+  \item \texttt{dto} : objets d'entrée validés par Bean Validation et objets de sortie, pour ne jamais exposer les entités ;
+  \item \texttt{service} : logique métier transactionnelle, par exemple \texttt{DaretService}, \texttt{PaymentService}, \texttt{ScoreService} ou \texttt{ReminderService} ;
+  \item \texttt{repository} : accès aux données avec Spring Data JPA, requêtes paginées et filtrées ;
+  \item \texttt{entity} et \texttt{enums} : modèle de données ;
+  \item \texttt{security} et \texttt{config} : filtre JWT, configuration de sécurité et CORS, création du compte administrateur, tâches planifiées, documentation OpenAPI ;
+  \item \texttt{exception} : gestionnaire global qui renvoie des erreurs structurées (code, message) affichées telles quelles par l'application.
+\end{itemize}
+
+\subsection{Modèle de données}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  classe/.style={draw=gray!70,rectangle split,rectangle split parts=2,rectangle split part fill={majorelle!14,white},font=\scriptsize,align=left,text width=3.75cm,inner sep=3pt},
+  assoc/.style={gray!70!black},
+  card/.style={font=\scriptsize}]
+  \node[classe] (user) at (0.3,0) {\textbf{User}\nodepart{second}nom, email, motDePasse\\telephone, role, statut\\scoreFiabilite, createdAt};
+  \node[classe] (daret) at (6.2,0) {\textbf{Daret}\nodepart{second}nom, montant, periodicite\\dateDebut, nombreMembres\\codeInvitation, statut\\graineTirage, dateTirage};
+  \node[classe] (memb) at (3.1,-3.4) {\textbf{Membership}\nodepart{second}ordrePassage\\dateAdhesion, statut};
+  \node[classe] (cycle) at (9.6,-3.4) {\textbf{Cycle}\nodepart{second}numero, dateEcheance\\cagnotte, statut};
+  \node[classe] (contrib) at (6.2,-6.6) {\textbf{Contribution}\nodepart{second}montant, datePaiement\\codeRecu, statut};
+  \node[classe] (notif) at (0.3,-6.6) {\textbf{Notification}\nodepart{second}message, type, lue\\dateEnvoi};
+  \node[classe] (sig) at (12.0,0) {\textbf{Signalement}\nodepart{second}motif, resolu\\dateCreation};
+  \draw[assoc] (user) -- node[card,above]{organise} node[card,pos=0.12,above]{1} node[card,pos=0.88,above]{*} (daret);
+  \draw[assoc] (user) -- node[card,pos=0.15,left]{1} node[card,pos=0.85,left]{*} (memb);
+  \draw[assoc] (daret) -- node[card,pos=0.15,right]{1} node[card,pos=0.85,right]{*} (memb);
+  \draw[assoc] (daret) -- node[card,pos=0.15,right]{1} node[card,pos=0.85,right]{*} (cycle);
+  \draw[assoc] (memb) -- node[card,above,sloped]{bénéficiaire} node[card,pos=0.12,above]{1} node[card,pos=0.9,above]{1} (cycle);
+  \draw[assoc] (cycle) -- node[card,pos=0.15,right]{1} node[card,pos=0.85,right]{*} (contrib);
+  \draw[assoc] (memb) -- node[card,pos=0.15,left]{1} node[card,pos=0.85,left]{*} (contrib);
+  \draw[assoc] (user) -- node[card,pos=0.15,left]{1} node[card,pos=0.85,left]{*} (notif);
+  \draw[assoc] (daret) -- node[card,pos=0.15,above]{1} node[card,pos=0.85,above]{*} (sig);
+\end{tikzpicture}
+\caption{Diagramme de classes du modèle de données.}
+\label{fig:classes}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{2.8cm}|L|}
+\hline
+\thead Entité & \textbf{Rôle et contraintes}\\\hline
+User & Compte utilisateur. E-mail unique, mot de passe haché, rôle \texttt{MEMBRE} ou \texttt{ADMIN}, statut \texttt{ACTIF} ou \texttt{SUSPENDU}, score de fiabilité (100 au départ).\\\hline
+Daret & Groupe d'épargne. Code d'invitation unique de 8 caractères ; la graine du tirage est conservée pour que l'ordre puisse être vérifié.\\\hline
+Membership & Adhésion d'un utilisateur à une daret (couple unique). Statut \texttt{EN\_ATTENTE}, \texttt{ACTIF}, \texttt{SUSPENDU} ou \texttt{QUITTE} ; position de passage une fois l'ordre fixé.\\\hline
+Cycle & Tour de la daret : numéro, échéance, cagnotte et bénéficiaire. Statut \texttt{A\_VENIR}, \texttt{EN\_COURS} ou \texttt{CLOTURE}.\\\hline
+Contribution & Cotisation d'un membre pour un tour (couple unique). Statut \texttt{EN\_ATTENTE}, \texttt{PAYE} ou \texttt{EN\_RETARD} ; code de reçu unique après paiement.\\\hline
+Notification & Message adressé à un utilisateur, typé (\texttt{INVITATION}, \texttt{ORDRE\_FIXE}, \texttt{PAIEMENT\_RECU}, \texttt{VOTRE\_TOUR}, \texttt{RAPPEL\_ECHEANCE}), lu ou non.\\\hline
+Signalement & Problème signalé par un membre sur une daret, traité par un administrateur.\\\hline
+\end{tabularx}
+\caption{Entités du modèle de données.}
+\label{tab:entites}
+\end{table}
+
+\subsection{Cycle de vie d'une daret}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2.4cm]
+  \node[circle,fill=black,inner sep=2.5pt] (init) {};
+  \node[etat,right=1cm of init] (ouv) {OUVERTE};
+  \node[etat,right=2.6cm of ouv,fill=majorelle!10,draw=majorelle] (enc) {EN\_COURS};
+  \node[etat,right=2.6cm of enc,fill=succes!10,draw=succes] (term) {TERMINEE};
+  \node[etat,below=1.4cm of ouv,fill=danger!8,draw=danger] (ann) {ANNULEE};
+  \draw[fleche] (init) -- node[above,font=\scriptsize]{création} (ouv);
+  \draw[fleche] (ouv) -- node[above,font=\scriptsize,align=center]{tirage ou\\ordre manuel} node[below,font=\scriptsize]{(daret complète)} (enc);
+  \draw[fleche] (enc) -- node[above,font=\scriptsize,align=center]{dernier tour\\clôturé} (term);
+  \draw[fleche] (ouv) -- node[left,font=\scriptsize]{annulation} (ann);
+  \draw[fleche] (enc) edge[loop below,looseness=5] node[below,font=\scriptsize,align=center]{tour clôturé :\\tour suivant} (enc);
+  \draw[fleche] (ouv) edge[loop above,looseness=5] node[above,font=\scriptsize]{adhésions, validations, modifications} (ouv);
+\end{tikzpicture}
+\caption{Cycle de vie d'une daret.}
+\label{fig:etats}
+\end{figure}
+
+À la fixation de l'ordre, l'application crée en une seule transaction les $n$ tours (le premier \texttt{EN\_COURS}, les autres \texttt{A\_VENIR}) et les $n \times n$ cotisations \texttt{EN\_ATTENTE}. Chaque membre reçoit une notification indiquant sa position.
+
+\subsection{Séquence de paiement d'une cotisation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  ligne/.style={gray!60,dashed},
+  msg/.style={-{Stealth[length=2mm]},thick},
+  ret/.style={-{Stealth[length=2mm]},dashed,gray!70!black},
+  lbl/.style={font=\scriptsize,inner sep=1.5pt}]
+  \foreach \x/\n in {0/Membre,3.3/{Application\\Flutter},8.4/{PaymentService\\(API)},13.2/{PostgreSQL}} {
+    \node[bloc,minimum width=2.4cm] at (\x,0) {\n};
+    \draw[ligne] (\x,-0.55) -- (\x,-9.6);
+  }
+  \draw[msg] (0,-1.1) -- node[lbl,above]{glisse pour payer} (3.3,-1.1);
+  \draw[msg] (3.3,-1.8) -- node[lbl,above]{POST /cycles/\{id\}/contributions} node[lbl,below]{en-tête Bearer JWT} (8.4,-1.8);
+  \draw[msg] (8.4,-2.9) -- node[lbl,above]{contrôles : daret, membre, tour} (13.2,-2.9);
+  \draw[ret] (13.2,-3.5) -- node[lbl,above]{cotisation EN\_ATTENTE} (8.4,-3.5);
+  \draw[msg] (8.4,-4.2) -- node[lbl,above]{PAYE, date, code REC-\dots} (13.2,-4.2);
+  \draw[msg] (8.4,-4.9) -- node[lbl,above]{notification au bénéficiaire} (13.2,-4.9);
+  \draw[msg] (8.4,-5.6) -- node[lbl,above]{recalcul du score du payeur} (13.2,-5.6);
+  \node[draw=majorelle,fill=majorelle!6,font=\scriptsize,align=left,text width=4.2cm,anchor=north west] at (8.65,-6.0)
+    {\textbf{si tous les membres ont payé :}\\tour \texttt{CLOTURE}, tour suivant \texttt{EN\_COURS} et notification « c'est bientôt votre tour », ou daret \texttt{TERMINEE}};
+  \draw[ret] (8.4,-8.3) -- node[lbl,above]{201 + cotisation payée} (3.3,-8.3);
+  \draw[ret] (3.3,-9.0) -- node[lbl,above]{succès, puis reçu QR} (0,-9.0);
+\end{tikzpicture}
+\caption{Diagramme de séquence du paiement d'une cotisation.}
+\label{fig:sequence}
+\end{figure}
+
+\subsection{API REST}
+Toutes les routes sont préfixées par \texttt{/api/v1} et protégées par JWT, sauf celles d'authentification. La documentation interactive est générée par Swagger à l'adresse \texttt{/swagger-ui.html}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3cm}|L|}
+\hline
+\thead Domaine & \textbf{Routes}\\\hline
+Authentification & \texttt{POST /auth/register}, \texttt{/auth/login}, \texttt{/auth/logout}\\\hline
+Profil & \texttt{GET/PUT /users/me}, \texttt{PUT /users/me/password}\\\hline
+Darets & \texttt{POST /darets}, \texttt{GET /darets?q=\&statut=\&periodicite=\&page=\&size=}, \texttt{GET/PUT/DELETE /darets/\{id\}}\\\hline
+Membres & \texttt{POST /darets/join}, \texttt{GET /darets/\{id\}/members}, \texttt{PUT /darets/\{id\}/members/\{memberId\}/status}, \texttt{DELETE /darets/\{id\}/members/\{memberId\}}, \texttt{POST /darets/\{id\}/leave}\\\hline
+Ordre et tours & \texttt{POST /darets/\{id\}/draw}, \texttt{PUT /darets/\{id\}/order}, \texttt{GET /darets/\{id\}/cycles}, \texttt{POST /cycles/\{id\}/close?force=}\\\hline
+Cotisations & \texttt{POST /cycles/\{id\}/contributions}, \texttt{GET /contributions/me?statut=}, \texttt{GET /contributions/\{id\}/receipt}, \texttt{GET /receipts/verify/\{code\}}\\\hline
+Suivi & \texttt{GET /dashboard}, \texttt{GET /notifications?lue=}, \texttt{PUT /notifications/\{id\}/read}, \texttt{POST /reports}\\\hline
+Administration & \texttt{GET /admin/users}, \texttt{PUT /admin/users/\{id\}/status}, \texttt{GET /admin/darets}, \texttt{GET /admin/stats}, \texttt{GET /admin/reports}, \texttt{PUT /admin/reports/\{id\}/resolve}, \texttt{POST /admin/jobs/run-daily}\\\hline
+\end{tabularx}
+\caption{Principales routes de l'API REST.}
+\label{tab:api}
+\end{table}
+
+\subsection{Architecture de l'application mobile}
+L'application Flutter est organisée par fonctionnalité, ce qui garde chaque écran proche de sa logique :
+
+\begin{lstlisting}
+mobile/lib/
+  main.dart, app.dart   point d'entrée, thème et routeur
+  core/                 configuration, client HTTP, jeton, routes,
+                        thème clair et sombre, formatage
+  shared/               composants réutilisables : cadran, boutons,
+                        cartes, navigation, états vides et erreurs
+  features/
+    auth/               connexion, inscription, session
+    home/               accueil, tableau de bord
+    darets/             liste, création, détail, membres, ordre,
+                        paiement, reçus, vérification, modèles
+    notifications/      centre de notifications
+    profile/            profil, administration
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}p{3.9cm}|L|}
+\hline
+\thead Paquet & \textbf{Usage dans l'application}\\\hline
+flutter\_riverpod & Gestion d'état : fournisseurs asynchrones pour chaque ressource (darets, tours, cotisations, notifications, tableau de bord), invalidés après chaque action.\\\hline
+go\_router & Navigation déclarative ; redirection automatique selon l'état de la session (écran de démarrage, connexion, accueil) ; barre de navigation à quatre onglets.\\\hline
+dio & Client HTTP ; un intercepteur ajoute le jeton JWT à chaque requête et déconnecte l'utilisateur sur une réponse 401.\\\hline
+flutter\_\allowbreak secure\_\allowbreak storage & Stockage chiffré du jeton sur l'appareil.\\\hline
+qr\_flutter / mobile\_scanner & Affichage du QR code du reçu et du code d'invitation ; scan d'un reçu pour le vérifier.\\\hline
+pdf / printing & Export et partage du reçu au format PDF.\\\hline
+intl & Formatage des montants en MAD et des dates en français.\\\hline
+shared\_preferences & Mémorisation du thème choisi.\\\hline
+fl\_chart & Graphique des cotisations du tableau de bord.\\\hline
+\end{tabularx}
+\caption{Paquets Flutter utilisés.}
+\label{tab:paquets}
+\end{table}
+
+% ================================================================== 4
+\section{Design de l'interface}\label{sec:design}
+
+\subsection{Démarche}
+Le thème fintech impose une interface qui inspire confiance : des montants lisibles, une hiérarchie claire et une seule action principale par écran. Nous voulions aussi éviter l'apparence générique de nombreuses applications : dégradés violets partout, cartes interchangeables, émojis. Trois directions ont été maquettées sur les écrans clés (accueil et détail d'une daret) avant toute ligne de code :
+\begin{itemize}
+  \item \textbf{A · Majorelle} : identité marocaine, couleurs franches et cadran de passage ;
+  \item \textbf{B · Nuit} : néobanque sombre, chiffres en police à chasse fixe ;
+  \item \textbf{C · Carnet} : registre éditorial inspiré du carnet papier de l'organisateur.
+\end{itemize}
+La direction A a été retenue. Elle a ensuite été affinée en trois itérations : boutons propres à l'application plutôt que boutons Material par défaut, passage au véritable bleu Majorelle et restriction de l'ocre safran à l'information. Les maquettes validées ont servi de référence pour l'implémentation.
+
+\subsection{Identité visuelle « Majorelle »}
+La couleur principale est le \textbf{bleu Majorelle} (\texttt{\#6050DC}), le bleu-violet du jardin Majorelle de Marrakech. Il donne une identité marocaine forte et se marie naturellement avec les codes des applications financières modernes. Il est accompagné d'un \textbf{safran} (\texttt{\#F0A532}) réservé à l'\emph{information} : tour en cours, échéance proche, « votre tour ». Les boutons n'utilisent jamais le safran, ce qui garde l'interface sobre. Enfin, un motif d'étoile à huit branches inspiré du \textbf{zellige} est discrètement tracé en filigrane sur la carte principale.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.2cm}|c|c|L|}
+\hline
+\thead Jeton & \textbf{Clair} & \textbf{Sombre} & \textbf{Usage}\\\hline
+Fond & \swatch{fondclair} & \swatch{fondsombre} & Arrière-plan des écrans, avec un halo violet discret en haut\\\hline
+Surface & \swatch{white} & \swatch{surfsombre} & Cartes, lignes de liste, barre de navigation\\\hline
+Texte principal & \swatch{encre} & \swatch{encreclaire} & Titres, montants, libellés\\\hline
+Texte secondaire & \swatch{gris} & \swatch{grisclair} & Informations complémentaires\\\hline
+Majorelle & \swatch{majorelle} & \swatch{majorelle} & Carte principale, boutons d'action, piste de paiement\\\hline
+Accent & \swatch{majorelle} & \swatch{accentsombre} & Liens, onglet actif, position « Vous »\\\hline
+Safran & \swatch{safran} & \swatch{safran} & Information uniquement : tour en cours, échéance, votre tour\\\hline
+Succès / danger & \swatch{succes}\,\swatch{danger} & \swatch{succes!60}\,\swatch{danger!60} & Statuts « payé », « terminée », « en retard », erreurs\\\hline
+\end{tabularx}
+\caption{Palette de la charte Majorelle (modes clair et sombre).}
+\label{tab:palette}
+\end{table}
+
+\subsection{Typographie et formes}
+Deux familles de polices libres, intégrées à l'application pour fonctionner hors ligne :
+\begin{itemize}
+  \item \textbf{Bricolage Grotesque} pour les titres, les montants et le cadran : une police expressive, aux chiffres de largeur fixe pour que les montants restent alignés ;
+  \item \textbf{Manrope} pour le texte courant et les libellés, très lisible en petite taille.
+\end{itemize}
+Les montants sont affichés en grand (58 points sur l'accueil) avec la devise en plus petit, et formatés à la marocaine (« 5 000 MAD »). Les formes sont arrondies (rayon de 20 à 28 points pour les cartes), sans ombre portée : la profondeur vient des surfaces et des contrastes.
+
+\subsection{Composants signature}
+\begin{itemize}
+  \item \textbf{Cadran de passage} : les membres sont placés en cercle dans l'ordre de passage. Les tours déjà versés sont pleins, le bénéficiaire du tour en cours est mis en évidence en safran, et la position de l'utilisateur est marquée « Vous ». Le centre affiche le tour (« 4/10 »), le bénéficiaire et la cagnotte. Ce composant explique en une image le principe même de la daret.
+  \item \textbf{Mini-cadran} : version réduite dans les listes, qui montre l'avancement de chaque groupe d'un coup d'œil.
+  \item \textbf{Bouton d'action} : libellé et contexte à gauche, montant puis flèche dans un cercle à droite. Ce cercle fléché est la signature de toutes les actions vers l'avant.
+  \item \textbf{Glisser pour payer} : le paiement se confirme en faisant glisser un bouton le long d'une piste. Le geste est volontaire, ce qui évite les paiements accidentels, et il est accompagné d'un retour haptique.
+  \item \textbf{Barre de collecte} : un segment par membre, rempli à chaque paiement reçu.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.31\textwidth}\centering\includegraphics[width=\linewidth]{figures/maquette_accueil_clair.png}\caption{Accueil (clair)}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}\centering\includegraphics[width=\linewidth]{figures/maquette_detail_clair.png}\caption{Détail d'une daret (clair)}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}\centering\includegraphics[width=\linewidth]{figures/maquette_paiement_clair.png}\caption{Confirmation du paiement (clair)}\end{subfigure}
+\caption{Maquettes validées de la direction Majorelle, mode clair.}
+\label{fig:maquettes-clair}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.31\textwidth}\centering\includegraphics[width=\linewidth]{figures/maquette_accueil_sombre.png}\caption{Accueil (sombre)}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}\centering\includegraphics[width=\linewidth]{figures/maquette_detail_sombre.png}\caption{Détail d'une daret (sombre)}\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}\centering\includegraphics[width=\linewidth]{figures/maquette_paiement_sombre.png}\caption{Confirmation du paiement (sombre)}\end{subfigure}
+\caption{Maquettes validées de la direction Majorelle, mode sombre.}
+\label{fig:maquettes-sombre}
+\end{figure}
+
+\subsection{Mode sombre}
+Le mode sombre n'est pas une simple inversion des couleurs : chaque jeton de la palette possède une valeur dédiée (tableau~\ref{tab:palette}). Le fond devient un noir bleuté, les surfaces un indigo profond, et un halo violet éclaire le haut des écrans. Le contraste du texte reste au niveau AA. Par défaut, l'application suit le réglage du téléphone ; l'utilisateur peut imposer le mode clair ou sombre depuis son profil, et ce choix est mémorisé. Toutes les couleurs passent par une extension du thème Flutter : aucun écran ne contient de couleur codée en dur.
+
+% ================================================================== 5
+\section{Réalisation}\label{sec:realisation}
+
+\subsection{Environnement et outils}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.4cm}|L|}
+\hline
+\thead Domaine & \textbf{Outils}\\\hline
+Application mobile & Flutter (Dart 3), Riverpod, GoRouter, Dio\\\hline
+Serveur & Java 17, Spring Boot 3.3 (Web, Data JPA, Security, Validation), JJWT, Lombok, springdoc-openapi\\\hline
+Base de données & PostgreSQL 16\\\hline
+Conteneurs & Docker, Docker Compose\\\hline
+Qualité & JUnit 5, flutter\_test, flutter\_lints, GitHub Actions\\\hline
+Conception & Maquettes interactives, diagrammes UML, Swagger UI\\\hline
+Gestion de version & Git, GitHub\\\hline
+\end{tabularx}
+\caption{Environnement de développement.}
+\label{tab:outils}
+\end{table}
+
+\subsection{Serveur}
+
+\paragraph{Sécurité.}
+Les mots de passe sont hachés avec BCrypt. À la connexion, le serveur renvoie un jeton JWT signé en HMAC-SHA, qui contient l'e-mail et le rôle de l'utilisateur et expire après 24 heures. Un filtre vérifie le jeton à chaque requête ; la session est sans état. Les routes d'administration exigent le rôle \texttt{ADMIN}. Au-delà du rôle, chaque service vérifie les droits sur la ressource : seul l'organisateur modifie sa daret, seuls les membres y accèdent, et un reçu n'est visible que par le payeur, l'organisateur ou un administrateur. Le CORS n'autorise que les origines locales de développement.
+
+\paragraph{Code d'invitation.}
+Le code compte 8 caractères tirés avec \texttt{SecureRandom} dans un alphabet sans caractères ambigus (ni \texttt{I}, \texttt{O}, \texttt{0} ou \texttt{1}). Son unicité est vérifiée en base. La saisie ne tient pas compte des majuscules et minuscules.
+
+\paragraph{Tirage au sort vérifiable.}
+Le tirage commence par trier les membres actifs par identifiant, puis les mélange avec un générateur initialisé par une graine aléatoire issue de \texttt{SecureRandom}. La graine et la date du tirage sont enregistrées dans la daret. Avec la même graine et les mêmes membres, on retrouve exactement le même ordre : en cas de contestation, le tirage peut être rejoué et prouvé.
+
+\paragraph{Génération des tours.}
+Une fois l'ordre fixé, le service calcule l'échéance de chaque tour selon la périodicité (RG-04), crée les tours et les cotisations, passe la daret \texttt{EN\_COURS} et notifie chaque membre de sa position. Le tout se fait dans une seule transaction.
+
+\paragraph{Paiement et clôture automatique.}
+Le service de paiement vérifie que la daret est en cours, que l'utilisateur est un membre actif et que le tour est ouvert, puis marque la cotisation comme payée et génère un code de reçu \texttt{REC-} suivi de 12 caractères aléatoires. Le bénéficiaire est notifié et le score du payeur recalculé. Lorsque toutes les cotisations du tour sont payées, le tour est clôturé, le suivant démarre et son bénéficiaire est prévenu ; après le dernier tour, la daret est terminée (figure~\ref{fig:sequence}). L'organisateur peut aussi clôturer un tour manuellement, en forçant la clôture si des cotisations manquent.
+
+\paragraph{Tâche quotidienne.}
+Chaque jour à 8 h (heure de Casablanca), une tâche planifiée passe les cotisations échues « en retard », recalcule les scores concernés, puis envoie les rappels à J-3, J-1 et le jour de l'échéance. L'administrateur peut la déclencher à la demande pour une démonstration.
+
+\paragraph{Gestion des erreurs.}
+Les erreurs métier sont levées avec un statut HTTP, un code (\texttt{DARET\_FULL}, \texttt{ALREADY\_PAID}, \texttt{DARET\_INCOMPLETE}, etc.) et un message en français. Un gestionnaire global les convertit en réponses JSON uniformes, et l'application affiche directement le message.
+
+\subsection{Application mobile}
+
+\paragraph{Session et navigation.}
+Au démarrage, l'application lit le jeton dans le stockage sécurisé et charge le profil. Le routeur redirige automatiquement vers la connexion ou vers l'accueil selon l'état de la session, et toute réponse 401 déconnecte l'utilisateur. Les quatre onglets (Accueil, Tableau, Alertes, Profil) partagent une barre de navigation ; le badge de l'onglet Alertes affiche le nombre de notifications non lues.
+
+\paragraph{Données et états.}
+Chaque ressource est exposée par un fournisseur Riverpod asynchrone. Les écrans affichent un squelette animé pendant le chargement, une vue d'erreur avec un bouton « Réessayer » en cas d'échec et un état vide explicite. Après une action (paiement, validation d'un membre, tirage), les fournisseurs concernés sont invalidés pour que l'interface se mette à jour sans rechargement manuel.
+
+\paragraph{Écrans.}
+Les écrans principaux reprennent fidèlement les maquettes validées présentées en section~\ref{sec:design} : l'accueil, le détail d'une daret et la confirmation du paiement (figures~\ref{fig:maquettes-clair} et \ref{fig:maquettes-sombre}). Les autres écrans utilisent les mêmes composants et la même palette. Le tableau~\ref{tab:ecrans} les décrit tous.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\bfseries\raggedright\arraybackslash}p{3.1cm}|>{\footnotesize\ttfamily\raggedright\arraybackslash}p{3.4cm}|L|}
+\hline
+\thead Écran & \textbf{Route} & \textbf{Contenu et actions}\\\hline
+Connexion, inscription & /login, /register & Carte Majorelle avec le motif zellige, formulaire avec validation en ligne, affichage du mot de passe.\\\hline
+Accueil & / & Prochaine cotisation et délai restant, darets de l'utilisateur avec mini-cadran, position et statut, raccourcis « Créer » et « Rejoindre ».\\\hline
+Mes darets & /darets & Recherche, filtres par statut et périodicité, pagination.\\\hline
+Création, modification & /darets/new, /darets/:id/edit & Formulaire groupé avec aperçu en direct de la cagnotte et du calendrier.\\\hline
+Partage du code & /darets/share/:id & Code d'invitation en grand, QR code, copie et partage.\\\hline
+Rejoindre & /darets/join & Saisie du code d'invitation ; la demande reste en attente de validation.\\\hline
+Détail d'une daret & /darets/:id & Cadran de passage, carte « Votre tour », collecte du tour en cours, onglets Membres, Tours et Cotisations, actions de l'organisateur.\\\hline
+Gestion des membres & /darets/:id/members & Validation, suspension et retrait des membres.\\\hline
+Ordre de passage & /darets/:id/order & Tirage au sort animé ou ordre manuel par glisser-déposer.\\\hline
+Paiement & /pay & Récapitulatif (montant, tour, échéance, effet sur le score), bandeau de retard le cas échéant, confirmation par glissement, animation de succès.\\\hline
+Reçu & /receipt/:id & Code du reçu, QR code, détails du versement, export PDF.\\\hline
+Vérification d'un reçu & /receipt/verify & Scan du QR code ou saisie du code ; affiche l'authenticité et les détails.\\\hline
+Mes cotisations & /contributions & Historique filtrable des cotisations (payées, à payer, en retard).\\\hline
+Tableau de bord & /dashboard & Anneau du score de fiabilité, total cotisé, darets actives, graphique des cotisations.\\\hline
+Notifications & /notifications & Notifications regroupées par période, indicateur de non-lu, marquage comme lu.\\\hline
+Profil & /profile & Informations personnelles, mot de passe, choix du thème (système, clair, sombre), déconnexion.\\\hline
+Administration & /admin & Statistiques globales, comptes (recherche, suspension), darets, signalements, tâche quotidienne.\\\hline
+\end{tabularx}
+\caption{Écrans de l'application mobile.}
+\label{tab:ecrans}
+\end{table}
+
+Les figures~\ref{fig:captures-auth} à \ref{fig:captures-sombre} montrent l'application en fonctionnement avec le jeu de démonstration, à la taille d'un téléphone (390~$\times$~844 points).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{connexion}{Connexion}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{inscription}{Inscription}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{accueil}{Accueil}\end{minipage}
+\caption{Authentification et accueil.}
+\label{fig:captures-auth}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{creation}{Nouvelle daret}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{partage_code}{Partage du code}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{rejoindre}{Rejoindre une daret}\end{minipage}
+\caption{Création et invitation.}
+\label{fig:captures-creation}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{membres}{Gestion des membres}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{ordre}{Ordre de passage}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{detail}{Détail d'une daret}\end{minipage}
+\caption{Organisation et suivi.}
+\label{fig:captures-suivi}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{paiement}{Confirmation du paiement}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{recu}{Reçu de cotisation}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{verification}{Vérification d'un reçu}\end{minipage}
+\caption{Paiement, reçu et vérification.}
+\label{fig:captures-paiement}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{tableau_bord}{Tableau de bord}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{notifications}{Notifications}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{profil}{Profil}\end{minipage}
+\caption{Tableau de bord, notifications et profil.}
+\label{fig:captures-activite}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{accueil_sombre}{Accueil (sombre)}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{detail_sombre}{Détail (sombre)}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\centering\capture{admin}{Administration}\end{minipage}
+\caption{Mode sombre et administration.}
+\label{fig:captures-sombre}
+\end{figure}
+
+\subsection{Données de démonstration}
+Pour une démonstration fiable, le serveur propose un profil Spring \texttt{demo}. Il insère au démarrage un jeu de données réaliste et cohérent : une utilisatrice principale, neuf autres membres et trois darets dans des états différents. La première est une daret familiale mensuelle de 10 membres au tour 4, avec 7 cotisations sur 10 reçues ; la deuxième, une daret de collègues hebdomadaire de 6 membres ; la troisième, une daret encore ouverte en attente de membres. Toutes les fonctionnalités peuvent ainsi être montrées sans préparation, et l'insertion ne se fait qu'une fois.
+
+% ================================================================== 6
+\section{Tests et qualité}\label{sec:tests}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.6cm}|L|}
+\hline
+\thead Test & \textbf{Vérifications}\\\hline
+\texttt{JwtServiceTest} & Un jeton généré est valide et contient l'e-mail ; un jeton modifié est refusé ; un jeton expiré est refusé.\\\hline
+\texttt{DaretServiceTest} & Calcul des échéances : le premier tour tombe à la date de début ; ajout d'une semaine, de deux semaines ou d'un mois par tour selon la périodicité.\\\hline
+\texttt{ScoreServiceTest} & Score de 100 sans échéance ; 100 avec des paiements à temps ; pénalité de 5 points au-delà de 3 jours de retard ; score jamais négatif.\\\hline
+Tests Flutter & Lecture des modèles JSON (darets, dates du serveur), correspondance entre statuts et libellés, rendu des composants partagés (cadran et position « Vous »).\\\hline
+Analyse statique & \texttt{flutter analyze} avec les règles \texttt{flutter\_lints} : aucune erreur, aucun avertissement.\\\hline
+\end{tabularx}
+\caption{Tests automatisés.}
+\label{tab:tests}
+\end{table}
+
+Ces tests ciblent les parties les plus sensibles : la sécurité, le calendrier des tours et le score, dont dépend la confiance entre les membres. Ils sont écrits sous forme de calculs purs, sans base de données, ce qui les rend rapides et déterministes.
+
+\paragraph{Intégration continue.}
+À chaque envoi sur la branche principale et à chaque demande de fusion, un flux GitHub Actions lance deux tâches en parallèle : les tests Maven du serveur sous Java 17, puis, pour l'application, \texttt{flutter pub get}, \texttt{flutter analyze} et \texttt{flutter test}. Une modification qui casse un test ou introduit un avertissement est donc détectée immédiatement.
+
+\paragraph{Tests manuels.}
+Le scénario complet a été déroulé sur l'application, en mode clair et en mode sombre : création d'une daret, adhésion de trois comptes, validation, tirage, paiement de tous les membres, clôture automatique du tour, notification « c'est votre tour », vérification d'un reçu, puis supervision depuis le compte administrateur.
+
+% ================================================================== 7
+\section{Déploiement et exécution}\label{sec:deploiement}
+
+\paragraph{Serveur.}
+Le fichier \texttt{docker-compose.yml} décrit deux services : PostgreSQL 16, avec un contrôle de santé et un volume persistant, et l'API, construite en deux étapes par son \texttt{Dockerfile} (compilation Maven, puis image d'exécution Java 17 allégée). Les secrets (mot de passe de la base, clé JWT, compte administrateur) sont lus dans un fichier \texttt{.env} qui n'est jamais versionné.
+
+\begin{lstlisting}
+cp .env.example .env          # puis renseigner les valeurs
+docker compose up --build     # API sur http://localhost:8080
+\end{lstlisting}
+
+\paragraph{Application.}
+L'adresse de l'API est passée à la compilation, ce qui permet de cibler l'émulateur Android, un téléphone réel ou le navigateur sans modifier le code :
+
+\begin{lstlisting}
+cd mobile && flutter pub get
+flutter run                   # émulateur Android (adresse par défaut)
+flutter run -d chrome --dart-define=API_URL=http://localhost:8080/api/v1
+\end{lstlisting}
+
+% ================================================================== 8
+\section{Discussion et limites}
+
+\paragraph{Apports.}
+L'application couvre l'ensemble du cycle d'une daret, de sa création à sa clôture, sans intervention manuelle. Trois choix apportent la transparence qui manque à la gestion traditionnelle : le tirage au sort vérifiable par sa graine, les reçus vérifiables par QR code et le score de fiabilité. Sur le plan de l'interface, le cadran de passage rend le principe de la tontine compréhensible au premier regard, y compris pour un utilisateur qui la découvre.
+
+\paragraph{Limites.}
+\begin{itemize}
+  \item \textbf{Paiement simulé} : aucune intégration avec une banque ou un portefeuille électronique n'est réalisée ; le paiement valide seulement la cotisation.
+  \item \textbf{Notifications internes} : les notifications sont consultées dans l'application ; il n'y a pas encore de notifications push.
+  \item \textbf{Langue} : l'application est en français uniquement ; l'arabe, envisagé au départ, a été retiré pour garantir une interface entièrement cohérente.
+  \item \textbf{Jeton unique} : il n'y a pas de jeton de rafraîchissement ; l'utilisateur se reconnecte après expiration du jeton.
+  \item \textbf{Remplacement d'un membre} : le départ d'un membre une fois la daret démarrée n'est pas géré automatiquement.
+\end{itemize}
+
+\paragraph{Perspectives.}
+Intégration d'un vrai moyen de paiement (carte bancaire ou portefeuille mobile), notifications push, version arabe avec mise en page de droite à gauche, gestion des remplacements de membres et des retards prolongés, et messagerie interne au groupe.
+
+% ================================================================== 9
+\section{Conclusion}
+Ce projet a abouti à une application mobile complète de gestion de tontines, adossée à une API sécurisée et testée. Daret transforme une pratique fondée sur la confiance et un carnet papier en un processus automatisé et transparent : invitation par code, ordre de passage vérifiable, tours générés automatiquement, paiements tracés par des reçus vérifiables, rappels et score de fiabilité.
+
+Le projet nous a permis de mettre en pratique le développement mobile avec Flutter (gestion d'état avec Riverpod, navigation, communication avec une API, stockage sécurisé), la conception d'une API REST avec Spring Boot et la sécurisation par JWT. Il nous a aussi appris qu'une interface soignée relève d'une démarche : explorer plusieurs directions sur maquettes, en choisir une, l'affiner, puis l'encadrer par un système de design pour que chaque écran reste cohérent, en mode clair comme en mode sombre.
+
+% ================================================================== annexes
+\clearpage
+\section*{Annexe A : Guide d'installation}
+\addcontentsline{toc}{section}{Annexe A : Guide d'installation}
+\begin{enumerate}[label=\arabic*.]
+  \item Prérequis : Docker Desktop, Flutter (canal stable), Git, et un navigateur Chrome ou un émulateur Android.
+  \item Cloner le dépôt, puis copier \texttt{.env.example} en \texttt{.env} et renseigner les valeurs. La clé JWT se génère avec \texttt{openssl rand -base64 32}.
+  \item Lancer le serveur : \texttt{docker compose up --build}. Vérifier Swagger sur \url{http://localhost:8080/swagger-ui.html}.
+  \item Pour la démonstration, ajouter \texttt{SPRING\_PROFILES\_ACTIVE=demo} dans \texttt{.env} avant le lancement.
+  \item Lancer l'application : \texttt{cd mobile}, \texttt{flutter pub get}, puis \texttt{flutter run} (émulateur) ou la commande Chrome de la section~\ref{sec:deploiement}.
+  \item Vérifier la qualité : \texttt{flutter analyze} et \texttt{flutter test} dans \texttt{mobile/}, \texttt{mvn test} dans \texttt{backend/}.
+\end{enumerate}
+
+\section*{Annexe B : Scénario de démonstration}
+\addcontentsline{toc}{section}{Annexe B : Scénario de démonstration}
+\begin{enumerate}[label=\arabic*.]
+  \item Se connecter avec le compte de démonstration et présenter l'accueil : prochaine cotisation, darets et mini-cadrans.
+  \item Ouvrir la daret familiale : cadran de passage, carte « Votre tour », collecte du tour en cours.
+  \item Payer la cotisation par glissement, puis afficher le reçu, son QR code et l'export PDF.
+  \item Vérifier le reçu depuis l'écran de vérification.
+  \item Montrer le tableau de bord (score de fiabilité, graphique) et les notifications.
+  \item Créer une nouvelle daret et partager son code d'invitation.
+  \item Basculer en mode sombre depuis le profil.
+  \item Se connecter en administrateur : statistiques, comptes, signalements, déclenchement de la tâche quotidienne.
+\end{enumerate}
+
+\section*{Annexe C : Organisation du dépôt}
+\addcontentsline{toc}{section}{Annexe C : Organisation du dépôt}
+\begin{lstlisting}
+daret/
+  backend/              API Spring Boot (Java 17, Maven, Dockerfile)
+    src/main/java/...   controller, dto, service, repository, entity,
+                        enums, security, config, exception, util
+    src/test/java/...   tests unitaires (JWT, echeances, score)
+  mobile/               application Flutter
+    lib/                core, shared, features
+    assets/fonts/       Bricolage Grotesque, Manrope (licence OFL)
+    test/               tests unitaires et de composants
+  docker-compose.yml    PostgreSQL + API
+  .env.example          modele de configuration
+  .github/workflows/    integration continue
+\end{lstlisting}
+
+\end{document}

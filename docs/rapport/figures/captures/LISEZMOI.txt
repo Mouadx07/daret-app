@@ -1,0 +1,5 @@
+Déposer ici les captures d'écran de l'application (PNG, format portrait), avec exactement ces noms :
+connexion, inscription, accueil, creation, partage_code, rejoindre, membres, ordre, detail,
+paiement, recu, verification, tableau_bord, notifications, profil, accueil_sombre, detail_sombre, admin
+Exemple : accueil.png. Recompiler ensuite : latexmk -pdf rapport.tex
+Une capture absente est remplacée par un cadre gris dans le PDF.

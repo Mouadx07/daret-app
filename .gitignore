@@ -11,3 +11,14 @@ mobile/android/.gradle/
 mobile/android/local.properties
 *.jks
 *.keystore
+
+# Fichiers intermédiaires LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.toc
+*.synctex.gz
