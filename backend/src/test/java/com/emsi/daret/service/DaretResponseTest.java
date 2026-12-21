@@ -50,6 +50,7 @@ class DaretResponseTest {
 
         assertEquals(4, r.tourActuel());
         assertEquals(7, r.maPosition());
+        assertEquals(MemberStatus.ACTIF, r.monStatut());
     }
 
     @Test
@@ -71,7 +72,19 @@ class DaretResponseTest {
         when(membershipRepository.findByUser_IdAndDaret_Id(7L, 10L))
                 .thenReturn(Optional.of(Membership.builder().ordrePassage(3).statut(MemberStatus.QUITTE).build()));
 
-        assertNull(service.toResponse(daret, salma).maPosition());
+        DaretResponse r = service.toResponse(daret, salma);
+
+        assertNull(r.maPosition());
+        assertNull(r.monStatut());
+    }
+
+    @Test
+    void demandeEnAttenteVisibleDansLaReponse() {
+        daret.setStatut(DaretStatus.OUVERTE);
+        when(membershipRepository.findByUser_IdAndDaret_Id(7L, 10L))
+                .thenReturn(Optional.of(Membership.builder().statut(MemberStatus.EN_ATTENTE).build()));
+
+        assertEquals(MemberStatus.EN_ATTENTE, service.toResponse(daret, salma).monStatut());
     }
 
     @Test
@@ -83,5 +96,6 @@ class DaretResponseTest {
 
         assertEquals(2, r.tourActuel());
         assertNull(r.maPosition());
+        assertNull(r.monStatut());
     }
 }

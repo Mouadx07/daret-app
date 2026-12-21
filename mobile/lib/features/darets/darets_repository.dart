@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -90,6 +93,9 @@ class DaretsRepository {
   Future<void> removeMember(int daretId, int memberId) =>
       _dio.delete('/darets/$daretId/members/$memberId');
 
+  /// Quitte une daret ouverte, ou annule une demande d'adhésion.
+  Future<void> leave(int daretId) => _dio.post('/darets/$daretId/leave');
+
   /// Retourne la graine du tirage.
   Future<int?> draw(int id) async {
     final res = await _dio.post('/darets/$id/draw');
@@ -169,8 +175,19 @@ final cyclesProvider =
 final receiptProvider =
     FutureProvider.autoDispose.family<Receipt, int>((ref, id) => ref.watch(repoProvider).receipt(id));
 
-final notificationsProvider =
-    FutureProvider.autoDispose<List<AppNotification>>((ref) => ref.watch(repoProvider).notifications());
+/// Intervalle de rafraîchissement des notifications tant qu'elles sont affichées.
+const notificationsRefreshInterval = Duration(seconds: 30);
+
+/// Notifications rechargées périodiquement et au retour de l'application au premier plan.
+final notificationsProvider = FutureProvider.autoDispose<List<AppNotification>>((ref) {
+  final timer = Timer(notificationsRefreshInterval, ref.invalidateSelf);
+  final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(() {
+    timer.cancel();
+    lifecycle.dispose();
+  });
+  return ref.watch(repoProvider).notifications();
+});
 
 final contributionsProvider = FutureProvider.autoDispose<PageData<ContributionItem>>(
     (ref) => ref.watch(repoProvider).myContributions());

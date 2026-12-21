@@ -24,7 +24,27 @@ void main() {
     expect(d.graineTirage, isNull);
     expect(d.tourActuel, isNull);
     expect(d.maPosition, isNull);
+    expect(d.monStatut, isNull);
+    expect(d.demandeEnAttente, isFalse);
     expect(d.toursVerses, 0);
+  });
+
+  test('Daret.fromJson signale une demande en attente', () {
+    final d = Daret.fromJson({
+      'id': 3,
+      'nom': 'Voyage',
+      'montant': 300,
+      'periodicite': 'MENSUELLE',
+      'dateDebut': '2027-02-01',
+      'nombreMembres': 8,
+      'membresInscrits': 6,
+      'codeInvitation': 'VOYAGE23',
+      'statut': 'OUVERTE',
+      'organisateurId': 1,
+      'organisateurNom': 'Mouad',
+      'monStatut': 'EN_ATTENTE',
+    });
+    expect(d.demandeEnAttente, isTrue);
   });
 
   test('Daret.fromJson lit le tour actuel et la position', () {
@@ -44,11 +64,13 @@ void main() {
       'dateTirage': '2026-10-16T20:30:00',
       'tourActuel': 4,
       'maPosition': 7,
+      'monStatut': 'ACTIF',
     });
     expect(d.tourActuel, 4);
     expect(d.maPosition, 7);
     expect(d.toursVerses, 3);
     expect(d.estMonTour, isFalse);
+    expect(d.demandeEnAttente, isFalse);
   });
 
   test('AppNotification.fromJson lit le daretId facultatif', () {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
 import '../../shared/app_card.dart';
@@ -11,7 +12,7 @@ import '../../shared/widgets.dart';
 import 'darets_repository.dart';
 import 'models.dart';
 
-/// Gestion des membres : demandes à accepter ou refuser, suspension (F-12, F-14).
+/// Gestion des membres : demandes à accepter ou refuser, retrait, suspension (F-12, F-14).
 class MembersManagementScreen extends ConsumerStatefulWidget {
   final int daretId;
   const MembersManagementScreen({super.key, required this.daretId});
@@ -31,6 +32,23 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
   Future<void> _act(Future<void> Function() action, String success) async {
     final ok = await runAction(context, action, success: success);
     if (ok) _reload();
+  }
+
+  Future<void> _remove(Member m) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text('Retirer ${m.nom} ?'),
+        content: const Text('Sa place sera libérée et une notification lui sera envoyée. '
+            'Le code d’invitation lui permettra de redemander à rejoindre.'),
+        actions: [
+          LinkButton(label: 'Retour', fontSize: 14, onPressed: () => c.pop(false)),
+          LinkButton.danger(label: 'Retirer', onPressed: () => c.pop(true)),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    await _act(() => ref.read(repoProvider).removeMember(widget.daretId, m.membershipId), '${m.nom} retiré(e)');
   }
 
   @override
@@ -110,6 +128,7 @@ class _MembersManagementScreenState extends ConsumerState<MembersManagementScree
                           _MemberRow(
                             member: m,
                             isOrganizer: daret != null && m.userId == daret.organisateurId,
+                            onRemove: daret?.statut == 'OUVERTE' ? () => _remove(m) : null,
                             onToggle: () {
                               final next = m.statut == 'SUSPENDU' ? 'ACTIF' : 'SUSPENDU';
                               _act(
@@ -178,11 +197,13 @@ class _RequestCard extends StatelessWidget {
 }
 
 /// Membre actif ou suspendu, avec l'action inverse (sauf pour l'organisateur).
+/// Tant que la daret est ouverte, un membre actif peut être retiré.
 class _MemberRow extends StatelessWidget {
   final Member member;
   final bool isOrganizer;
   final VoidCallback onToggle;
-  const _MemberRow({required this.member, required this.isOrganizer, required this.onToggle});
+  final VoidCallback? onRemove;
+  const _MemberRow({required this.member, required this.isOrganizer, required this.onToggle, this.onRemove});
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +244,8 @@ class _MemberRow extends StatelessWidget {
             )
           else if (suspended)
             LinkButton(label: 'Réactiver', onPressed: onToggle)
+          else if (onRemove != null)
+            LinkButton.danger(label: 'Retirer', fontSize: 13, onPressed: onRemove)
           else
             LinkButton.danger(label: 'Suspendre', fontSize: 13, onPressed: onToggle),
         ],

@@ -318,7 +318,10 @@ class DaretRow extends StatelessWidget {
     final running = d.statut == 'EN_COURS';
     final subtitle = [
       formatMad(d.montant),
-      if (open) '${d.membresInscrits}/${d.nombreMembres} inscrits' else periodiciteShort(d.periodicite),
+      if (open && !d.demandeEnAttente)
+        '${d.membresInscrits}/${d.nombreMembres} inscrits'
+      else
+        periodiciteShort(d.periodicite),
       if (!open && d.maPosition != null) 'votre tour : ${d.maPosition}',
     ].join(' · ');
 
@@ -367,7 +370,9 @@ class DaretRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 StatusPill.daret(d.statut, filled: false),
-              ] else
+              ] else if (d.demandeEnAttente)
+                StatusPill.membre(d.monStatut!)
+              else
                 StatusPill.daret(d.statut),
             ],
           ),

@@ -59,6 +59,8 @@ class Daret {
   final int? tourActuel;
   /// Ordre de passage de l'utilisateur connecté (null avant le tirage).
   final int? maPosition;
+  /// Statut d'adhésion de l'utilisateur connecté (null s'il n'est pas inscrit).
+  final String? monStatut;
 
   Daret.fromJson(Map<String, dynamic> j)
       : id = j['id'] as int,
@@ -75,7 +77,8 @@ class Daret {
         graineTirage = j['graineTirage'] as int?,
         dateTirage = j['dateTirage'] == null ? null : parseDt(j['dateTirage'] as String),
         tourActuel = j['tourActuel'] as int?,
-        maPosition = j['maPosition'] as int?;
+        maPosition = j['maPosition'] as int?,
+        monStatut = j['monStatut'] as String?;
 
   double get cagnotte => montant * nombreMembres;
 
@@ -87,6 +90,9 @@ class Daret {
 
   /// Vrai si la cagnotte du tour en cours revient à l'utilisateur.
   bool get estMonTour => tourActuel != null && tourActuel == maPosition;
+
+  /// Vrai tant que l'organisateur n'a pas accepté la demande d'adhésion.
+  bool get demandeEnAttente => monStatut == 'EN_ATTENTE';
 }
 
 class Member {
@@ -186,6 +192,7 @@ class AppNotification {
   final String type;
   final bool lue;
   final DateTime dateEnvoi;
+
   /// Daret concernée (null pour une notification générale).
   final int? daretId;
   AppNotification.fromJson(Map<String, dynamic> j)

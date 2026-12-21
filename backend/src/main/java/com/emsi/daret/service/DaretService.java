@@ -202,9 +202,13 @@ public class DaretService {
         if (m.getUser().getId().equals(d.getOrganisateur().getId())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "CANNOT_REMOVE_ORGANIZER", "L'organisateur ne peut pas être retiré");
         }
+        boolean demande = m.getStatut() == MemberStatus.EN_ATTENTE;
         m.setStatut(MemberStatus.QUITTE);
         m.setOrdrePassage(null);
         membershipRepository.save(m);
+        notificationService.send(m.getUser(), NotificationType.INVITATION, demande
+                ? "Votre demande pour « " + d.getNom() + " » n'a pas été acceptée."
+                : "Vous avez été retiré(e) de « " + d.getNom() + " ».");
     }
 
     @Transactional
@@ -218,9 +222,13 @@ public class DaretService {
         Membership m = membershipRepository.findByUser_IdAndDaret_Id(user.getId(), daretId)
                 .filter(x -> x.getStatut() != MemberStatus.QUITTE)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_MEMBER", "Vous n'êtes pas inscrit à cette daret"));
+        boolean demande = m.getStatut() == MemberStatus.EN_ATTENTE;
         m.setStatut(MemberStatus.QUITTE);
         m.setOrdrePassage(null);
         membershipRepository.save(m);
+        notificationService.send(d.getOrganisateur(), NotificationType.INVITATION, demande
+                ? user.getNom() + " a annulé sa demande pour « " + d.getNom() + " »."
+                : user.getNom() + " a quitté « " + d.getNom() + " ».", d);
     }
 
     // ---------------------------------------------------------------- ordre et cycles
@@ -388,20 +396,20 @@ public class DaretService {
         return code;
     }
 
-    /** viewer : utilisateur qui consulte, pour sa position (null pour la vue administrateur). */
+    /** viewer : utilisateur qui consulte, pour sa position et son statut (null pour la vue administrateur). */
     DaretResponse toResponse(Daret d, User viewer) {
         long inscrits = membershipRepository.countByDaret_IdAndStatutIn(d.getId(), List.of(MemberStatus.ACTIF, MemberStatus.EN_ATTENTE));
         Integer tourActuel = d.getStatut() == DaretStatus.EN_COURS
                 ? cycleRepository.findFirstByDaret_IdAndStatut(d.getId(), CycleStatus.EN_COURS).map(Cycle::getNumero).orElse(null)
                 : null;
-        Integer maPosition = viewer == null ? null
+        Optional<Membership> mine = viewer == null ? Optional.empty()
                 : membershipRepository.findByUser_IdAndDaret_Id(viewer.getId(), d.getId())
-                        .filter(m -> m.getStatut() != MemberStatus.QUITTE)
-                        .map(Membership::getOrdrePassage).orElse(null);
+                        .filter(m -> m.getStatut() != MemberStatus.QUITTE);
         return new DaretResponse(d.getId(), d.getNom(), d.getMontant(), d.getPeriodicite(), d.getDateDebut(),
                 d.getNombreMembres(), inscrits, d.getCodeInvitation(), d.getStatut(),
                 d.getOrganisateur().getId(), d.getOrganisateur().getNom(), d.getGraineTirage(), d.getDateTirage(),
-                tourActuel, maPosition);
+                tourActuel, mine.map(Membership::getOrdrePassage).orElse(null),
+                mine.map(Membership::getStatut).orElse(null));
     }
 
     private MemberResponse toMember(Membership m) {

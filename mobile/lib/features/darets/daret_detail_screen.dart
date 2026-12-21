@@ -93,6 +93,36 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
     if (done) _reload();
   }
 
+  /// Annule la demande d'adhésion ou quitte la daret (tant qu'elle est ouverte).
+  Future<void> _leave(Daret d) async {
+    final pending = d.demandeEnAttente;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(pending ? 'Annuler votre demande ?' : 'Quitter « ${d.nom} » ?'),
+        content: Text(pending
+            ? '${d.organisateurNom} sera prévenu(e). Vous pourrez la renvoyer avec le code d’invitation.'
+            : 'Votre place sera libérée et ${d.organisateurNom} sera prévenu(e). '
+                'Vous pourrez revenir avec le code tant que la daret est ouverte.'),
+        actions: [
+          LinkButton(label: 'Retour', fontSize: 14, onPressed: () => c.pop(false)),
+          LinkButton.danger(label: pending ? 'Annuler la demande' : 'Quitter', onPressed: () => c.pop(true)),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+    final ok = await runAction(
+      context,
+      () => ref.read(repoProvider).leave(d.id),
+      success: pending ? 'Demande annulée' : 'Vous avez quitté la daret',
+    );
+    if (ok && mounted) {
+      ref.invalidate(homeDaretsProvider);
+      ref.invalidate(dashboardProvider);
+      context.go('/');
+    }
+  }
+
   /// Actions de l'organisateur et signalement, regroupées dans une feuille.
   Future<void> _showMore(Daret d, {required bool isOrganizer, required CycleItem? activeCycle, required int pending}) {
     return showModalBottomSheet<void>(
@@ -141,6 +171,13 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                       onTap: () => go(() => _closeCycle(activeCycle)),
                     ),
                 ],
+                if (!isOrganizer && d.statut == 'OUVERTE' && d.monStatut != null)
+                  _SheetAction(
+                    icon: d.demandeEnAttente ? Icons.close_rounded : Icons.logout_rounded,
+                    label: d.demandeEnAttente ? 'Annuler ma demande' : 'Quitter la daret',
+                    danger: true,
+                    onTap: () => go(() => _leave(d)),
+                  ),
                 _SheetAction(
                   icon: Icons.flag_outlined,
                   label: 'Signaler un litige',
@@ -211,7 +248,7 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                       _Header(
                         title: d.nom,
                         onBack: _back,
-                        onShare: () => context.push('/darets/share/${d.id}'),
+                        onShare: d.demandeEnAttente ? null : () => context.push('/darets/share/${d.id}'),
                         onMore: () => _showMore(d,
                             isOrganizer: isOrganizer, activeCycle: activeCycle, pending: pendingMembers),
                       ),
@@ -236,6 +273,9 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                           const SizedBox(height: 12),
                           _CollectCard(cycle: activeCycle, meId: me?.id),
                         ],
+                      ] else if (d.statut == 'OUVERTE' && d.demandeEnAttente) ...[
+                        const SizedBox(height: 18),
+                        _PendingRequestCard(daret: d, onCancel: () => _leave(d)),
                       ] else if (d.statut == 'OUVERTE') ...[
                         const SizedBox(height: 18),
                         _InvitationCard(daret: d),
@@ -245,19 +285,21 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
                           child: Text('Cette daret a été annulée.', style: context.text.bodyMedium),
                         ),
                       ],
-                      const SizedBox(height: 26),
-                      SegmentedToggle(
-                        labels: const ['Membres', 'Tours', 'Cotisations'],
-                        index: _tab,
-                        onChanged: (i) => setState(() => _tab = i),
-                      ),
-                      const SizedBox(height: 14),
-                      if (_tab == 0)
-                        _MembersTab(daret: d, isOrganizer: isOrganizer, meId: me?.id, onChanged: _reload)
-                      else if (_tab == 1)
-                        _CyclesTab(daret: d, meName: me?.nom)
-                      else
-                        _ContributionsTab(daretId: d.id, currentRound: d.tourActuel),
+                      if (!d.demandeEnAttente) ...[
+                        const SizedBox(height: 26),
+                        SegmentedToggle(
+                          labels: const ['Membres', 'Tours', 'Cotisations'],
+                          index: _tab,
+                          onChanged: (i) => setState(() => _tab = i),
+                        ),
+                        const SizedBox(height: 14),
+                        if (_tab == 0)
+                          _MembersTab(daret: d, isOrganizer: isOrganizer, meId: me?.id, onChanged: _reload)
+                        else if (_tab == 1)
+                          _CyclesTab(daret: d, meName: me?.nom)
+                        else
+                          _ContributionsTab(daretId: d.id, currentRound: d.tourActuel),
+                      ],
                     ],
                   ),
                 ),
@@ -281,9 +323,9 @@ class _DaretDetailScreenState extends ConsumerState<DaretDetailScreen> {
 class _Header extends StatelessWidget {
   final String title;
   final VoidCallback onBack;
-  final VoidCallback onShare;
+  final VoidCallback? onShare;
   final VoidCallback onMore;
-  const _Header({required this.title, required this.onBack, required this.onShare, required this.onMore});
+  const _Header({required this.title, required this.onBack, this.onShare, required this.onMore});
 
   @override
   Widget build(BuildContext context) => Row(
@@ -302,8 +344,10 @@ class _Header extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          IconCircleButton(icon: Icons.ios_share_rounded, tooltip: 'Partager le code', onPressed: onShare),
-          const SizedBox(width: 8),
+          if (onShare != null) ...[
+            IconCircleButton(icon: Icons.ios_share_rounded, tooltip: 'Partager le code', onPressed: onShare),
+            const SizedBox(width: 8),
+          ],
           IconCircleButton(icon: Icons.more_horiz_rounded, tooltip: "Plus d'actions", onPressed: onMore),
         ],
       );
@@ -470,6 +514,52 @@ class _CollectCard extends StatelessWidget {
   }
 }
 
+/// Demande d'adhésion envoyée : en attente de l'organisateur.
+class _PendingRequestCard extends StatelessWidget {
+  final Daret daret;
+  final VoidCallback onCancel;
+  const _PendingRequestCard({required this.daret, required this.onCancel});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AppCard.info(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: c.saffronSoft, shape: BoxShape.circle),
+            child: Icon(Icons.hourglass_top_rounded, size: 20, color: c.saffronSoftText),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Demande en attente de validation',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text(
+                  '${daret.organisateurNom} doit accepter votre demande. '
+                  'Les membres et les tours seront visibles ensuite.',
+                  style: context.text.bodySmall,
+                ),
+                const SizedBox(height: 4),
+                Transform.translate(
+                  offset: const Offset(-8, 0),
+                  child: LinkButton.danger(label: 'Annuler ma demande', fontSize: 13, onPressed: onCancel),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Daret ouverte : code d'invitation et remplissage.
 class _InvitationCard extends StatelessWidget {
   final Daret daret;
@@ -559,7 +649,9 @@ class _StickyCta extends StatelessWidget {
     final cycle = activeCycle;
     Widget? button;
 
-    if (d.statut == 'EN_COURS' && cycle != null && myPending != null) {
+    if (d.demandeEnAttente) {
+      button = null;
+    } else if (d.statut == 'EN_COURS' && cycle != null && myPending != null) {
       final days = daysUntil(cycle.dateEcheance);
       final late = myPending!.statut == 'EN_RETARD' || days < 0;
       button = ActionButton(

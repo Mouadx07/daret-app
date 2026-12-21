@@ -168,20 +168,20 @@ Avec `SPRING_PROFILES_ACTIVE=demo`, le serveur insère au premier démarrage un 
 
 | Daret | Paramètres | État |
 |---|---|---|
-| Famille Bennani | 500 MAD, mensuelle, 10 membres | Tour 4 en cours, 7 cotisations sur 10 reçues, Salma en position 7 |
-| Collègues EMSI | 200 MAD, hebdomadaire, 6 membres | Tour 2 en cours, Salma en position 4 |
-| Voyage Chefchaouen | 300 MAD, mensuelle, 8 places | Ouverte, 5 inscrits, organisée par Salma, une demande en attente |
+| Famille Bennani | 500 MAD, mensuelle, 10 membres | Tour 4 en cours, 7 cotisations sur 10 reçues, Mouad en position 7 |
+| Collègues EMSI | 200 MAD, hebdomadaire, 6 membres | Tour 2 en cours, Mouad en position 4 |
+| Voyage Chefchaouen | 300 MAD, mensuelle, 8 places | Ouverte, 5 inscrits, organisée par Mouad, une demande en attente |
 
 | Compte | E-mail | Mot de passe |
 |---|---|---|
-| Utilisatrice principale | `salma.bennani@daret.ma` | valeur de `DEMO_PASSWORD` |
+| Utilisateur principal | `mouad7@daret.ma` | valeur de `DEMO_PASSWORD` |
 | Autres membres | `karim.bennani@daret.ma`, `nadia.ennaji@daret.ma`, `youssef.amrani@daret.ma`, … | valeur de `DEMO_PASSWORD` |
 | Administrateur | valeur de `ADMIN_EMAIL` | valeur de `ADMIN_PASSWORD` |
 
 Sans le profil `demo`, seul le compte administrateur est créé ; les autres comptes s'inscrivent depuis l'application.
 
 ### Scénario de démonstration
-1. Se connecter avec le compte de Salma : accueil, prochaine cotisation et mini-cadrans.
+1. Se connecter avec le compte de Mouad Nabil : accueil, prochaine cotisation et mini-cadrans.
 2. Ouvrir « Famille Bennani » : cadran de passage, carte « Votre tour », collecte du tour 4.
 3. Payer la cotisation en glissant, puis afficher le reçu, son QR code et l'export PDF.
 4. Vérifier le reçu depuis l'écran de vérification.
